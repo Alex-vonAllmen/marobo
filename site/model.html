@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D model | Oscar the Bot</title>
+<meta name="description" content="Oscar in 3D: chillibasket's Wall-E with the community remixes and our own changes. Turn it, cut it open, and see whose design each part is.">
+<link rel="preload" href="assets/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/model.css">
+</head>
+<body>
+<aside id="panel" aria-label="Model controls">
+  <header>
+    <a class="back" href="index.html">&larr; <span class="plate">OSCAR</span> the Bot</a>
+    <h1>3D model</h1>
+    <p>The whole robot as it stands on 2 December 2026: chillibasket's Wall-E with the community remixes and our own changes. Click a part to see whose design it is. Units are millimetres.</p>
+    <div class="kpis">
+      <div class="kpi"><b id="k-printed">&ndash;</b><span>printed parts</span></div>
+      <div class="kpi"><b id="k-changed">&ndash;</b><span>changed</span></div>
+      <div class="kpi"><b id="k-todo">&ndash;</b><span>change still to design</span></div>
+    </div>
+  </header>
+  <section>
+    <h2>Front panel</h2>
+    <p class="fp">Our change: a power button under the grille and a small screen in the charge meter window. The screen sits in its own holder, which hooks in from behind. No screws, no glue.</p>
+    <p class="fp"><button class="btn" id="fp-show">Show only the front panel parts</button></p>
+  </section>
+  <section>
+    <h2>Bow</h2>
+    <p class="fp">A Hot Pink bow on the head. It is two halves, one on each eye, so each half moves with its eye and the bow still looks whole from the front.</p>
+    <p class="fp"><button class="btn" id="bow-show">Show only the head</button></p>
+  </section>
+  <section>
+    <h2>View</h2>
+    <div class="row"><label class="lab" id="l-col">Colours</label><div class="seg" role="group" aria-labelledby="l-col"><button id="col-real" aria-pressed="true">Real</button><button id="col-status" aria-pressed="false">By change</button></div></div>
+    <div class="row"><label class="lab" id="l-shell">Body shell</label><div class="seg" role="group" aria-labelledby="l-shell"><button id="sh-solid" aria-pressed="true">Solid</button><button id="sh-glass" aria-pressed="false">See-through</button><button id="sh-off" aria-pressed="false">Hidden</button></div></div>
+    <div class="row"><label class="lab" id="l-cut">Section</label><div class="seg" role="group" aria-labelledby="l-cut"><button id="cut-off" aria-pressed="true">Off</button><button id="cut-x" aria-pressed="false">Side</button><button id="cut-y" aria-pressed="false">Height</button><button id="cut-z" aria-pressed="false">Depth</button></div></div>
+    <div class="row"><label class="lab" for="cut-pos">Cut at</label><input type="range" id="cut-pos" min="0" max="1000" value="500" disabled><button class="btn" id="cut-flip" disabled>Flip</button></div>
+    <div class="row"><label class="lab" for="explode">Explode</label><input type="range" id="explode" min="0" max="100" value="0"></div>
+  </section>
+  <section>
+    <h2>Change status</h2>
+    <div class="chips" id="chips"></div>
+    <div class="row gap-top"><button class="btn" id="show-all">Show everything</button><button class="btn" id="only-changed">Only what changed</button></div>
+  </section>
+  <section>
+    <details class="notes"><summary>What you are looking at, and whose work it is</summary>
+      <ul>
+        <li>Grey parts are chillibasket's design, in their assembled positions. His files are under CC BY.</li>
+        <li>Blue parts are community remixes: rene1960's neck and eye backs, ZDC's head centre and eye linkages, dmdiego's wheel frames and pinions, JaZzMaN251's soft track links. Each keeps its own licence, shown when you click it.</li>
+        <li>Purple and green parts are chillibasket's parts that we changed or merged into one piece.</li>
+        <li>Dark pink parts are designed from scratch for Oscar, under the MIT licence.</li>
+        <li>Bought parts are simplified. The Raspberry Pi, the camera, the motors and the boards are plain boxes of their outer size. The power button, the screen, the converter and the battery are simple models we drew ourselves. Positions inside the body are not final.</li>
+        <li>The battery holder comes from a model without a stated licence, so it is a plain block too.</li>
+        <li>Not in the model yet: wiring, distance sensors, microphone, the tray that will hold the electronics.</li>
+      </ul>
+      <p class="fp"><a href="credits.html">Credits and licences</a> &middot; <a href="design.html">Design changes</a></p>
+    </details>
+  </section>
+  <div id="tree" aria-label="Parts"></div>
+  <div class="foot">
+    <p>This is an unofficial fan build and a personal project. WALL-E is a character owned by Disney and Pixar. This site is not affiliated with or endorsed by either company.</p>
+    <p>The model is a collection. Every part keeps the licence of its designer. <a href="credits.html#licence">Licences</a></p>
+  </div>
+</aside>
+<main id="stage">
+  <canvas id="c" tabindex="0" aria-label="3D view of the robot"></canvas>
+  <div id="start"><div><button class="btn big" id="start-btn">Load the 3D model</button><p>About 1.2 MB. It runs in your browser, nothing is loaded from other servers.</p></div></div>
+  <div id="views">
+    <button class="btn" data-v="iso">Iso</button><button class="btn" data-v="front">Front</button><button class="btn" data-v="back">Back</button>
+    <button class="btn" data-v="left">Left</button><button class="btn" data-v="right">Right</button><button class="btn" data-v="top">Top</button><button class="btn" data-v="fit">Fit</button>
+  </div>
+  <div id="hint">Drag to rotate. Right drag or two fingers to move. Wheel or pinch to zoom. Click a part for details.</div>
+  <div id="card" role="dialog" aria-label="Selected part">
+    <button class="x" id="card-x" aria-label="Close">&times;</button>
+    <h3 id="card-name"></h3>
+    <div class="meta"><span class="st"><span class="dot" id="card-dot"></span><span id="card-status"></span></span><span id="card-kind"></span><span class="dim" id="card-dim"></span></div>
+    <p id="card-note"></p>
+    <div class="acts"><button class="btn" id="a-hide">Hide</button><button class="btn" id="a-iso">Show only this group</button><button class="btn" id="a-zoom">Zoom to part</button></div>
+  </div>
+</main>
+<script type="module" src="assets/model/viewer.js"></script>
+</body>
+</html>
