@@ -1,0 +1,176 @@
+/* Oscar's block editor. Grounded Precision base, Sunflower Yellow and Hot Pink from the build.
+   Always light: the blocks are designed against Snow. Fonts are served from this site. */
+
+@font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 400; src: url("../fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 600; src: url("../fonts/geist-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-display: swap; font-weight: 400; src: url("../fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
+
+:root {
+  --pine: #1F3A2E;
+  --ocean: #3E6680;
+  --snow: #F6F4EE;
+  --snow-alt: #EFEDE6;
+  --sunken: #E6E3DA;
+  --ink: #0E1714;
+  --mist: #C9CFCB;
+  --muted: #5E6762;
+  --ember: #B5532A;
+  --sun: #FEC600;
+  --pink: #F5547C;
+  --f-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  display: grid;
+  grid-template-rows: 80px 1fr auto;
+  background: var(--snow);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ---------- top bar ---------- */
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--mist);
+  background: var(--snow);
+}
+
+.home { text-decoration: none; justify-self: start; }
+
+.plate {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--pink);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0.14em;
+}
+
+.run { display: flex; gap: 16px; }
+
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+
+.big {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  transition: transform 120ms var(--ease), opacity 120ms var(--ease);
+}
+.big svg { width: 40px; height: 40px; }
+.big:active:not(:disabled) { transform: scale(0.94); }
+.big:disabled { opacity: 0.3; }
+.big:focus-visible, .link:focus-visible { outline: 3px solid var(--ocean); outline-offset: 2px; }
+
+.play { background: var(--pine); }
+.play svg path { fill: var(--sun); }
+.play.running { background: var(--sun); }
+.play.running svg path { fill: var(--pine); }
+
+.stop { background: var(--sunken); }
+.stop svg rect { fill: var(--ink); }
+
+.link {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--mist);
+  border-radius: 8px;
+  background: var(--snow);
+  color: var(--ink);
+  font-size: 14px;
+}
+.link svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.link .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--mist); }
+.link[data-state="ready"] { border-color: var(--pine); }
+.link[data-state="ready"] .dot { background: #2E8B57; }
+.link[data-state="busy"] .dot { background: var(--sun); }
+.link[data-state="lost"] .dot { background: var(--ember); }
+.link:disabled { opacity: 0.5; }
+
+/* ---------- editor and arm view ---------- */
+
+.stage {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  min-height: 0;
+}
+
+.workspace { position: relative; min-height: 0; }
+
+.oscar {
+  border-left: 1px solid var(--mist);
+  background: var(--snow-alt);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+.oscar svg { width: 100%; max-width: 240px; }
+.oscar .desk { fill: var(--mist); }
+.oscar .stand { fill: var(--muted); }
+.oscar .arm { fill: #8A938E; }
+.oscar .hand { stroke: #8A938E; stroke-width: 8; stroke-linecap: round; fill: none; }
+.oscar .shoulder { fill: var(--sun); stroke: var(--ink); stroke-width: 2; }
+.oscar .bolt { fill: var(--ink); }
+.oscar.live .arm { fill: var(--pine); }
+.oscar.live .hand { stroke: var(--pine); }
+
+.note {
+  margin: 12px 0 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- status line, for the adult ---------- */
+
+.status {
+  padding: 8px 16px;
+  border-top: 1px solid var(--mist);
+  font-family: var(--f-mono);
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 34px;
+}
+.status.warn { color: var(--ember); }
+
+/* ---------- Blockly adjustments ---------- */
+
+.blocklyMainBackground { stroke: none !important; }
+.blocklyFlyoutBackground { fill: var(--snow-alt) !important; fill-opacity: 1 !important; }
+.blocklyToolboxFlyout .blocklyFlyoutBackground { stroke: var(--mist); }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: 1fr; }
+  .oscar { display: none; }
+  .link span#link-text { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big { transition: none; }
+}
