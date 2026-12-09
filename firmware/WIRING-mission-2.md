@@ -1,5 +1,7 @@
 # Wiring: mission 2, arm on the bench
 
+Drawings: [wiring on the desk](../site/files/oscar-wiring-mission-2.pdf) (PDF, 4 sheets) and the [arm assembly drawing](../site/files/oscar-arm-assembly-drawing.pdf) (PDF, 5 sheets).
+
 | | |
 |---|---|
 | Scope | Arduino Uno, one arm servo, one knob, on the desk stand. Not the robot |

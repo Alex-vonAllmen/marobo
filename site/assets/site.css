@@ -280,6 +280,8 @@ article.entry h3 a { color: inherit; }
 figure { margin: 0; display: flex; flex-direction: column; gap: var(--s-2); }
 figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; }
 figcaption { font-size: 13px; color: var(--muted); }
+/* A photo that is still to come. Swap the whole figure for a normal one with an img. */
+figure.pending .frame { display: grid; place-items: center; aspect-ratio: 16 / 9; padding: var(--s-4); border: 1px dashed var(--line-strong); border-radius: var(--r-sm); background: var(--sunken); color: var(--muted); font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--s-2); }
 
 /* ---------- downloads ---------- */

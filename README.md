@@ -12,7 +12,7 @@ Website: `https://oscar.vonallmen.co` (not live yet).
 |---|---|
 | `site/` | The website. Hand-written HTML pages, one stylesheet, no build step |
 | `site/log.html` | Build log. New entries go at the top, from the template in the comment |
-| `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script |
+| `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script, and for mission 2 the arm assembly drawing and the wiring sheets (PDF) |
 | `site/photos/` | Build photos, one folder per date, prepared with `tools/prep_photos.py` |
 | `site/blocks.html` | Oscar's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) |
 | `pi/` | Bridge for the Raspberry Pi: serves the site and passes the block editor's commands to the Uno. `pi/README.md` has the install steps |
