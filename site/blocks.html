@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks | Oscar the Bot</title>
+<meta name="description" content="Oscar's block editor: picture blocks a child can use before she can read. Talks to Oscar's Arduino over Web Serial in Chrome or Edge.">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/blocks/blocks.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="home" href="index.html" title="Oscar the Bot website"><span class="plate">OSCAR</span></a>
+
+  <div class="run">
+    <button id="play" class="big play" type="button" aria-label="Play" title="Play">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 9 L39 24 L15 39 Z"/></svg>
+    </button>
+    <button id="stop" class="big stop" type="button" aria-label="Stop" title="Stop" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="3"/></svg>
+    </button>
+  </div>
+
+  <button id="connect" class="link" type="button" title="Connect to Oscar">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 4v7M21 4v7M7 11h18v5a9 9 0 0 1-18 0zM16 25v4"/></svg>
+    <span class="dot" aria-hidden="true"></span>
+    <span id="link-text">Connect</span>
+  </button>
+</header>
+
+<main class="stage">
+  <div id="workspace" class="workspace" aria-label="Block editor"></div>
+
+  <aside class="oscar" aria-label="Oscar's arm on screen">
+    <svg id="arm-view" viewBox="0 0 240 260" role="img" aria-label="Oscar's arm">
+      <rect class="desk" x="10" y="228" width="220" height="8" rx="4"/>
+      <rect class="stand" x="70" y="150" width="34" height="80" rx="4"/>
+      <rect class="stand" x="46" y="222" width="82" height="8" rx="3"/>
+      <g id="arm" transform="rotate(0 87 140)">
+        <rect class="arm" x="80" y="132" width="120" height="16" rx="8"/>
+        <rect class="arm" x="176" y="126" width="12" height="28" rx="4"/>
+        <path class="hand" d="M196 128 l20 -10 M196 140 h24 M196 152 l20 10"/>
+      </g>
+      <circle class="shoulder" cx="87" cy="140" r="16"/>
+      <circle class="bolt" cx="87" cy="140" r="4"/>
+    </svg>
+    <p id="mode-note" class="note">On screen only</p>
+  </aside>
+</main>
+
+<footer class="status" role="status" aria-live="polite">
+  <span id="status-text">Drag picture blocks under the pink start block, then press play.</span>
+</footer>
+
+<script src="assets/vendor/blockly/blockly_compressed.js"></script>
+<script src="assets/vendor/blockly/msg/en.js"></script>
+<script src="assets/blocks/blocks.js"></script>
+</body>
+</html>

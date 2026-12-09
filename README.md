@@ -14,12 +14,15 @@ Website: `https://oscar.vonallmen.co` (not live yet).
 | `site/log.html` | Build log. New entries go at the top, from the template in the comment |
 | `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script |
 | `site/photos/` | Build photos, one folder per date, prepared with `tools/prep_photos.py` |
+| `site/blocks.html` | Oscar's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) |
+| `pi/` | Bridge for the Raspberry Pi: serves the site and passes the block editor's commands to the Uno. `pi/README.md` has the install steps |
 | `site/assets/` | Stylesheet, fonts (served from the site), the script that shows the latest log entries on the home page |
 | `tools/prep_photos.py` | Resizes photos and removes all metadata, including location |
 | `deploy/` | Notes for hosting on the server |
+| `firmware/` | Arduino code. `firmware/README.md` has wiring, flashing and the command list |
 | `deploy/deploy.yml` | GitHub Actions workflow that copies `site/` to the server. Manual trigger only. Moves to `.github/workflows/` once the server is ready |
 
-Robot code will be added here once there is code worth reading.
+The Arduino sketch for mission 2 is in `firmware/oscar-uno/`. The Pi code follows from mission 3.
 
 ## View the site locally
 
@@ -43,6 +46,7 @@ The site makes no requests to other servers.
 - [chillibasket](https://wired.chillibasket.com/3d-printed-wall-e/) designed the robot and published the CAD files and the [Arduino and web interface code](https://github.com/chillibasket/walle-replica) (GPL-3.0).
 - The remixes used are by JaZzMaN251, ZDC, dmdiego, Guenter, Fendermann and rene1960, listed with links and licences on the site's design changes page.
 - [WALL-E-DORA](https://mneuhaus.github.io/wall-e-dora) by mneuhaus is a more advanced build in the same lineage, and the source of the rear battery flap and front power button ideas.
+- [Blockly](https://github.com/google/blockly) by Google, Apache License 2.0, in `site/assets/vendor/blockly/`.
 - Font: Geist by Vercel, SIL Open Font License 1.1. Look based on the Grounded Precision design system, with Sunflower Yellow and Hot Pink from the build.
 
 ## Licence
