@@ -5,9 +5,9 @@ Drawings: [wiring on the desk](../site/files/oscar-wiring-mission-2.pdf) (PDF, 4
 | | |
 |---|---|
 | Scope | Arduino Uno, one arm servo, one knob, on the desk stand. Not the robot |
-| Firmware | `firmware/oscar-uno/oscar-uno.ino`, version 0.1.1 or later |
-| Revision | 1, 8 December 2026 |
-| Status | Uno flashed and answering on serial. Servo and knob wiring not yet tested |
+| Firmware | `firmware/oscar-uno/oscar-uno.ino`, version 0.1.5 |
+| Revision | B, 9 December 2026: sketch 0.1.5, arm calibrated on the stand, Mac or Pi as host |
+| Status | Wired and tested on the desk stand, 9 December 2026 |
 
 ## 1. Parts
 
@@ -17,7 +17,7 @@ Drawings: [wiring on the desk](../site/files/oscar-wiring-mission-2.pdf) (PDF, 4
 | M1 | Servo, Waveshare MG90S | 3-wire lead with female connector: brown, red, orange |
 | R1 | Potentiometer 10 kΩ linear, 0.5 W, with 6 mm knob | Pins 1 and 3 are the outer legs, pin 2 is the wiper (middle) |
 | BB1 | Breadboard, half size | Two rails on each long side |
-| J1 | USB cable to the Mac | USB-B at the Uno |
+| J1 | USB cable to the Mac (USB-C to USB-B) or to the Pi (USB-A to USB-B) | USB-B at the Uno |
 | W1 to W8 | Dupont jumpers, male to male, 30 cm | |
 | PS1 | 5 V 3 A adapter | Only for option B (section 7) |
 
@@ -29,7 +29,7 @@ Drawings: [wiring on the desk](../site/files/oscar-wiring-mission-2.pdf) (PDF, 4
 | GND | U1 GND, BB1 − rail, R1 pin 3, M1 brown | Common ground |
 | KNOB | R1 pin 2 → U1 A0 | Analog 0 to 5 V, read as 0 to 1023 |
 | ARM | U1 D9 → M1 orange | Servo pulse, 50 Hz, 0.5 to 2.4 ms |
-| USB | U1 USB-B ↔ Mac | Serial 115200 baud, and 5 V supply in option A |
+| USB | U1 USB-B ↔ Mac or Pi | Serial 115200 baud, and 5 V supply in option A |
 
 ## 3. Uno pins used
 
@@ -48,7 +48,7 @@ All other pins are unconnected.
 ```
                  U1 Arduino Uno
               +-----------------+
-   Mac ===USB=| USB-B           |
+Mac/Pi ===USB=| USB-B           |
               |              5V |------+--------------+------------ +5V rail
               |             GND |---+--|--------------|--+--------- GND rail
               |              A0 |---|--|---------+    |  |
@@ -113,7 +113,7 @@ If R1 has flat solder tabs instead of pins, it does not hold in the breadboard. 
 | M1 moving the printed arm | about 150 to 300 mA | estimate |
 | M1 stalled | about 700 mA, briefly | typical for MG90S, not measured |
 
-Option A, default: everything runs from the Mac's USB. The Uno's USB input has a 500 mA resettable fuse. A moving arm stays below it. A stall at the end stops can go above it.
+Option A, default: everything runs from the USB of the Mac or the Pi. The Uno's USB input has a 500 mA resettable fuse. A moving arm stays below it. A stall at the end stops can go above it.
 
 Option B, if the Uno resets while the arm moves (`READY` appears again, or the block page loses the port):
 
@@ -135,13 +135,26 @@ The firmware limits (`ARM_MIN`, `ARM_MAX`) keep the arm away from the end stops.
 
 ## 9. Bring-up
 
-1. Plug in USB. Serial Monitor at 115200, "New Line". Reset the Uno: `READY OSCAR-UNO 0.1.1`.
-2. `PING` → `PONG OSCAR-UNO 0.1.1`.
-3. Arm not mounted. Turn R1: M1 follows between 45° and 135°. If the direction is reversed, swap W3 and W4.
-4. `UP` → `OK ARM 130`, then `DONE 130`.
-5. `CENTER`, mount the horn and arm, then calibrate with `CAL` (see `firmware/README.md`).
+1. Plug in USB. Serial Monitor at 115200, "New Line". Reset the Uno: `READY OSCAR-UNO 0.1.5`.
+2. `PING` → `PONG OSCAR-UNO 0.1.5`.
+3. Turn R1: the arm follows between 110° and 175°. If the direction is reversed, swap W3 and W4.
+4. `UP` → `OK ARM 115`, then `DONE 115`.
+5. Close the Serial Monitor before the block editor connects. With the Uno on the Pi, the bridge holds the port; see `pi/README.md`.
 
-## 10. Later changes
+## 10. Calibration on the stand (9 December 2026)
+
+| Value | Setting |
+|---|---|
+| Horn | Fitted pointing down at 165° (rest pose), so the arm has room in both directions and stays off the servo's end stop |
+| Direction | A higher angle lowers the arm, a lower angle lifts it |
+| `ARM_MIN` | 110, the top |
+| `ARM_MAX` | 175, the lowest, just above the desk |
+| `ARM_UP` / `ARM_DOWN` | 115 / 165 |
+| Knob takeover | A turn of 20° or more, held for 0.4 s. The servo's start pulls the 5 V rail down and makes the knob reading jump; a shorter jump is ignored |
+
+How to calibrate again: `firmware/README.md`, section Calibration.
+
+## 11. Later changes
 
 - The Arduino Motor Shield Rev3 uses D3, D8, D9, D11, D12, D13, A0 and A1. D9 and A0 clash with this wiring. When the shield returns for the drive motors, the arm servo moves to the PCA9685 (I2C on A4 and A5), and the knob is no longer needed.
 - On the robot the servos get their supply from the second 12 V to 5 V buck converter, not from the Uno.
