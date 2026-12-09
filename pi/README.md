@@ -10,12 +10,20 @@ The commands are the same as with the Uno on the Mac (see `firmware/README.md`).
 
 ## Install
 
-From the Mac, in the repo folder. Replace `USER` with your user name on the Pi:
+From the Mac, in the repo folder. `oscar` is an SSH host alias for the Pi. If it is not set up yet, add this to `~/.ssh/config` on the Mac, with your user name on the Pi:
 
 ```
-ssh USER@oscar.local 'mkdir -p ~/oscar'
-scp -r pi site USER@oscar.local:~/oscar/
-ssh -t USER@oscar.local 'cd ~/oscar/pi && chmod +x install.sh && ./install.sh'
+Host oscar
+  HostName oscar.local
+  User your-user-on-the-pi
+```
+
+Then:
+
+```
+ssh oscar 'mkdir -p ~/oscar'
+scp -r pi site oscar:~/oscar/
+ssh -t oscar 'cd ~/oscar/pi && chmod +x install.sh && ./install.sh'
 ```
 
 The script installs `python3-aiohttp` and `python3-serial` with apt, adds your user to the `dialout` group for the serial port, and sets up the service `oscar-bridge`, which starts at boot.
@@ -25,8 +33,8 @@ Then plug the Uno into the Pi and open <http://oscar.local:8080/blocks.html>.
 ## Update after changes
 
 ```
-scp -r pi site USER@oscar.local:~/oscar/
-ssh USER@oscar.local 'sudo systemctl restart oscar-bridge'
+scp -r pi site oscar:~/oscar/
+ssh oscar 'sudo systemctl restart oscar-bridge'
 ```
 
 ## When something does not work
@@ -48,8 +56,8 @@ Only one program can hold the Uno's port. While the bridge runs, nothing else on
 2. Copy it over and flash:
 
 ```
-scp firmware/oscar-uno/build/arduino.avr.uno/oscar-uno.ino.hex USER@oscar.local:~/oscar/
-ssh -t USER@oscar.local '~/oscar/pi/flash.sh ~/oscar/oscar-uno.ino.hex'
+scp firmware/oscar-uno/build/arduino.avr.uno/oscar-uno.ino.hex oscar:~/oscar/
+ssh -t oscar '~/oscar/pi/flash.sh ~/oscar/oscar-uno.ino.hex'
 ```
 
 `flash.sh` installs avrdude the first time, stops the bridge, flashes, and starts the bridge again.
