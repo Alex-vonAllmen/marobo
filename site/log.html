@@ -57,6 +57,85 @@
     </div>
   </article>
 -->
+  <article class="entry" id="2026-12-09-mission-2">
+    <time datetime="2026-12-09">9 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-09-mission-2">Mission 2 is done: the arm waves</a></h3>
+      <p>The arm on the desk stand moves. One servo turns the whole arm at the shoulder, and an Arduino Uno drives it. The first activity was a knob on a breadboard: turn it, and the arm follows. The second was Oscar's own <a href="blocks.html">block editor</a>, where a program is made of picture blocks instead of words: arm up, arm down, wait, repeat. Three blocks are enough for a wave.</p>
+      <p>She took the printed parts off the plate, tested the servo with the knob and built the program in the picture. I set up the breadboard, put the arm together and wired the Arduino, the Pi and the breadboard.</p>
+      <figure>
+        <a href="photos/2026-12-09/block-editor-wave.png"><img src="photos/2026-12-09/block-editor-wave.png" width="1600" height="916" alt="Oscar's block editor. Under a pink start block hangs a column of picture blocks: arm up, wait, arm down, arm up, arm down, then a repeat block that holds arm up, wait and arm down. On the right a drawn arm on its stand, with the note that Oscar is connected through the Pi." loading="lazy"></a>
+        <figcaption>Her program in the block editor, after it ran on the real arm.</figcaption>
+      </figure>
+      <!-- PLACEHOLDER: photo of the desk setup. When it is here, prepare it with tools/prep_photos.py into
+           photos/2026-12-09/ and replace this whole figure with a normal one (img, as in the template above). -->
+      <figure class="pending">
+        <div class="frame" role="img" aria-label="Placeholder for a photo that is still to come">Photo follows</div>
+        <figcaption>The desk setup: the arm on its stand, the breadboard with the knob, the Arduino and the Pi.</figcaption>
+      </figure>
+      <p>The block editor is a web page built on Google's Blockly, with blocks drawn for someone who cannot read yet. There is no text on any block. The number of repeats and the length of a wait are rows of dots. An arm on screen moves along with the real one, so a program can also be tried without the robot.</p>
+      <p>At first the Mac talked to the Uno directly over USB. Now the Raspberry Pi takes over: it serves the page on the home network and passes the commands to the Uno. Any browser, the tablet included, can then program the arm.</p>
+      <p>Three things went wrong on the way, and each one taught something:</p>
+      <ul class="plain">
+        <li>The Arduino motor shield blocked the upload and sits on the same pins as the arm and the knob. It stays off until the drive motors arrive.</li>
+        <li>The first horn position was at the wrong end of the servo's travel, so the arm could not lift. Now the arm rests at 165 degrees and has room in both directions.</li>
+        <li>Programs stopped after one round. When the servo starts, it pulls the supply voltage down, the knob reading jumps, and the Uno took that as someone turning the knob. Now a turn has to last 0.4 seconds before the knob takes over.</li>
+      </ul>
+      <p>The idea for this mission: motors do what signals tell them.</p>
+      <p>Two documents show how it is built: the <a href="files/oscar-arm-assembly-drawing.pdf">arm assembly drawing</a> and the <a href="files/oscar-wiring-mission-2.pdf">wiring on the desk</a>, both PDF. The code is on <a href="https://github.com/Alex-vonAllmen/oscar-the-bot">GitHub</a>, in the <code>firmware/</code> and <code>pi/</code> folders.</p>
+    </div>
+  </article>
+  <article class="entry" id="2026-12-09-mission-3">
+    <time datetime="2026-12-09">9 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-09-mission-3">Mission 3 has started: the brain wakes up</a></h3>
+      <p>The Raspberry Pi 5 is set up without a screen or keyboard. It runs Raspberry Pi OS Lite, joins the home Wi-Fi and takes logins by SSH key only, with no password login over the network. At idle it sits at 31 &#176;C. With all four cores under load the official cooler kept it under 50 &#176;C, so the fan never needed to start.</p>
+      <p>The Camera Module 3 is connected and detected. The first test photo was sharp, the right way up, with normal colours. A small program now streams the camera picture to a browser as a mirror image with continuous autofocus. It works on the home network only, and nothing is recorded or saved.</p>
+      <p>Next: print the eye, mount the camera behind it, and make the eye view start by itself when Oscar boots.</p>
+    </div>
+  </article>
+  <article class="entry" id="2026-12-09-mission-1-waits">
+    <time datetime="2026-12-09">9 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-09-mission-1-waits">Mission 1 waits for its colour</a></h3>
+      <p>We skipped mission 1. The name plate is to be Hot Pink, and that filament still has not arrived, so the arm went first. The screws are here now, and so is the soldering iron. Only a few components are still missing.</p>
+    </div>
+  </article>
+  <article class="entry" id="2026-12-09-camera-cable">
+    <time datetime="2026-12-09">9 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-09-camera-cable">The camera cable fits the neck</a></h3>
+      <p>The camera cable is 500 mm long and 11.5 mm wide. Only the last 28 mm at the camera are wider. So it lies flat in the neck channel, which I had doubted. It has to be threaded from the eye downwards, narrow end first. The four parts of the camera eye are ready to print.</p>
+    </div>
+  </article>
+  <article class="entry" id="2026-12-09-three-sizes">
+    <time datetime="2026-12-09">9 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-09-three-sizes">Three sizes of everything</a></h3>
+      <p>One plate with each pin and hole in three sizes, marked with dots. What holds on this printer: round pins with 0.2 mm of play, square pegs with none. The hand pin is now 10.3 mm with a head. The elbow pin comes in two pieces, because the forearm's holes are wider than the ring the pin has to pass through. Still open: the ring that guides the piston. The new sizes are on the <a href="design.html#fits">design changes page</a>.</p>
+    </div>
+  </article>
+  <article class="entry" id="2026-12-09-joints">
+    <time datetime="2026-12-09">9 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-09-joints">The joints were made for paint</a></h3>
+      <p>None of the arm's joints held. The hand pin fell out, the hand slid off the piston, the end ring rattled. chillibasket explains it in a comment under <a href="https://wired.chillibasket.com/3d-printed-wall-e/">his guide</a>: he sized the fits for painted parts, and bare ones are "probably a bit too loose". His pins have half a millimetre of play. Oscar is printed in his final colours, so we change the sizes and leave the paint for weathering.</p>
+    </div>
+  </article>
+  <article class="entry" id="2026-12-08-arm-stand">
+    <time datetime="2026-12-08">8 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-08-arm-stand">A desk stand for the arm</a></h3>
+      <p>For mission 2 the arm has to wave on the desk, long before there is a body. The stand copies the corner of the body where the arm sits: a piece of side wall with the shoulder hole, and a clip that holds the servo bracket the way the body top will later.</p>
+    </div>
+  </article>
+  <article class="entry" id="2026-12-08-arm-print">
+    <time datetime="2026-12-08">8 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-08-arm-print">The first arm print came loose</a></h3>
+      <p>The plate with one arm and its hand failed twice. First the slicer refused it: the parts were packed 6 mm apart and two needed supports. Then one part came off the bed mid-print, because it stood on a foot the size of a fingernail. Every plate now has wider gaps, brims under small feet and supports under thin stems. Two head parts were turned to lie flat.</p>
+    </div>
+  </article>
   <article class="entry" id="2026-11-30-printer">
     <time datetime="2026-11-30">30 Nov 2026</time>
     <div class="body">
