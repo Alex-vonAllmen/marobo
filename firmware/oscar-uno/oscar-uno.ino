@@ -32,7 +32,7 @@
 
 // ---------------------------------------------------------------- settings
 
-const char VERSION[] = "0.1.4";
+const char VERSION[] = "0.1.5";
 
 const uint8_t SERVO_PIN = 9;
 const uint8_t KNOB_PIN = A0;
@@ -55,7 +55,10 @@ const unsigned long SLEW_MS = 4;
 
 // Knob filtering
 const int KNOB_DEADBAND = 2;         // degrees of change ignored (jitter)
-const int KNOB_TAKEOVER = 12;        // degrees of turning that ends CMD mode
+const int KNOB_TAKEOVER = 20;        // degrees of turning that ends CMD mode
+// The turn must hold this long. A moving servo pulls the 5 V rail down for a
+// moment and makes the knob reading jump; that must not end a block program.
+const unsigned long KNOB_TAKEOVER_MS = 400;
 const unsigned long KNOB_EVERY_MS = 20;
 
 // ------------------------------------------------------------------- state
@@ -70,6 +73,8 @@ int target = 90;         // where it is going
 bool announceDone = false;
 
 int knobAtCmdStart = 0;  // knob position (0..180) when CMD mode began
+bool takeoverPending = false;
+unsigned long takeoverSinceMs = 0;
 int lastKnobTarget = -1;
 unsigned long lastKnobMs = 0;
 unsigned long lastStepMs = 0;
@@ -110,6 +115,7 @@ void setTarget(int deg) {
 void enterCmdMode() {
   if (mode != MODE_CMD) knobAtCmdStart = readKnobDegrees();
   mode = MODE_CMD;
+  takeoverPending = false;
 }
 
 void enterKnobMode() {
@@ -232,12 +238,19 @@ void updateKnob() {
   int k = readKnobDegrees();
 
   if (mode == MODE_CMD) {
-    if (abs(k - knobAtCmdStart) >= KNOB_TAKEOVER) {
-      enterKnobMode();
-      Serial.println(F("MODE KNOB"));
-    } else {
+    if (abs(k - knobAtCmdStart) < KNOB_TAKEOVER) {
+      takeoverPending = false;   // a short jump: ignore it
       return;
     }
+    if (!takeoverPending) {
+      takeoverPending = true;
+      takeoverSinceMs = now;
+      return;
+    }
+    if (now - takeoverSinceMs < KNOB_TAKEOVER_MS) return;
+    takeoverPending = false;
+    enterKnobMode();
+    Serial.println(F("MODE KNOB"));
   }
 
   int t = (mode == MODE_CAL) ? k : map(k, 0, 180, ARM_MIN, ARM_MAX);

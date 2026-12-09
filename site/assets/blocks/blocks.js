@@ -22,8 +22,10 @@
   const READY_TIMEOUT_MS = 3500;    // Uno boot after the port opens (it resets)
   // Same values as the Uno sketch. The on-screen arm uses them when no Uno is connected.
   const SIM = { up: 115, down: 165, start: 165, degPerSec: 250 };
-  // 1 if a higher servo angle lifts the arm, -1 if your servo is mounted the other way.
-  const SCREEN_ARM_DIRECTION = -1;
+  // The arm on screen, matched to the calibration on the desk stand (9 Dec 2026):
+  // at the rest angle the arm sits a little below horizontal, about 10 degrees above
+  // the point where the hand touches the desk. A higher servo angle lowers the arm.
+  const SCREEN = { restAngle: 165, restTilt: 5, higherLowers: true };
 
   // Arduino Uno Rev3 and the usual clones (CH340, FTDI, Arduino.org)
   const USB_FILTERS = [
@@ -267,7 +269,7 @@
     waiters: [],
 
     draw() {
-      const rot = -(this.angle - 90) * SCREEN_ARM_DIRECTION;
+      const rot = SCREEN.restTilt + (this.angle - SCREEN.restAngle) * (SCREEN.higherLowers ? 1 : -1);
       ui.arm.setAttribute('transform', `rotate(${rot.toFixed(1)} 87 140)`);
     },
 

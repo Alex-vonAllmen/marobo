@@ -72,4 +72,4 @@ Text lines at 115200 baud, in any case.
 | `STATUS` | `STATUS <mode> <angle> <target> <min> <max>` | |
 | other | `ERR …` | |
 
-The Uno sends `READY OSCAR-UNO <version>` after every reset. Opening the port resets it, so a host waits for `READY` before it sends anything. In command mode, turning the knob by more than about 12° gives control back to the knob, and the Uno sends `MODE KNOB`. A block program should wait for `DONE` before its next move.
+The Uno sends `READY OSCAR-UNO <version>` after every reset. Opening the port resets it, so a host waits for `READY` before it sends anything. In command mode, turning the knob by 20° or more, held for 0.4 s, gives control back to the knob (a short jump while the servo moves does not count), and the Uno sends `MODE KNOB`. A block program should wait for `DONE` before its next move.
