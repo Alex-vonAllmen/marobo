@@ -1,0 +1,4 @@
+# MaRobo: build site, deployed from github.com/Alex-vonAllmen/marobo (site/).
+marobo.vonallmen.co {
+	import static_site /srv/sites/marobo
+}

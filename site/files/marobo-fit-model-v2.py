@@ -59,16 +59,16 @@ res["fill"] = {"free_block_cm3": round(vol_cav), "components_and_clearances_cm3"
 json.dump(res, open(outdir+"/fit_result.json","w"), indent=1)
 print(json.dumps(res, indent=1))
 # export: robot + components
-assy = cq.Assembly(name="oscar_fit_model")
+assy = cq.Assembly(name="marobo_fit_model")
 assy.add(s.val(), name="wall_e_assembly", color=cq.Color(0.85,0.75,0.3,0.35))
 for n in names:
     c = C[n]
     assy.add(box(c), name=n, color=cq.Color(*c[7], 0.6 if c[6]!="part" else 1.0))
 pass  # full assembly export skipped (100 MB)
 # components only (small file)
-comp = cq.Assembly(name="oscar_components")
+comp = cq.Assembly(name="marobo_components")
 for n in names:
     c = C[n]; comp.add(box(c), name=n, color=cq.Color(*c[7]))
-comp.save(outdir+"/oscar-components-v2.step")
+comp.save(outdir+"/marobo-components-v2.step")
 json.dump({n: list(C[n][:6])+[C[n][6], list(C[n][7])] for n in names}, open(outdir+"/components.json","w"))
 print("saved")

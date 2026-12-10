@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The plan | Oscar the Bot</title>
-<meta name="description" content="Plan v5 for Oscar: thirteen short missions, architecture, software, safety rules and open decisions.">
+<title>The plan | MaRobo</title>
+<meta name="description" content="Plan v5 for MaRobo: thirteen short missions, architecture, software, safety rules and open decisions.">
 <link rel="preload" href="assets/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -15,7 +15,7 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-head">
   <div class="inner">
-    <a class="site-name" href="index.html"><span class="plate">OSCAR</span> the Bot</a>
+    <a class="site-name" href="index.html"><span class="plate">MaRobo</span></a>
     <nav class="site-nav" aria-label="Site">
       <ul>
       <li><a href="index.html">Home</a></li>
@@ -49,7 +49,7 @@
 <header>
   <p class="eyebrow">Plan v5, adopted 16 November 2026. Mission status updated 10 December 2026</p>
   <h1>The plan</h1>
-  <p class="lede">How Oscar is built, in what order, and what my daughter does in each mission. Dates are targets at a weekend pace.</p>
+  <p class="lede">How MaRobo is built, in what order, and what my daughter does in each mission. Dates are targets at a weekend pace.</p>
 </header>
 
 <section id="why">
@@ -128,7 +128,7 @@
         <div class="head"><h3>Plan and order</h3><span class="when">Nov to Dec 2026</span><span class="pill done">Done</span></div>
         <dl class="track">
           <dt>Build</dt><dd>Pick the printer, download the CAD files and code, and order in two waves. The printer, a Bambu Lab P2S Combo, and the first parts were ordered on 23 November. The battery, power button, microphone and eye glasses followed on 27 November. The first wave is the printer, filament, Raspberry Pi, camera, servos, Arduino, servo driver, game controller, speaker and microphone, because missions 1 to 8 need only those. Motors, motor shield, distance sensors and battery follow later.</dd>
-          <dt>Her part</dt><dd class="hers">Name the robot. She called him Oscar.</dd>
+          <dt>Her part</dt><dd class="hers">Name the robot. She called him Oscar first, and renamed him MaRobo on 10 December.</dd>
           <dt>Done when</dt><dd>The printer is running and the first wave has arrived.</dd>
           <dt>Status</dt><dd>Done on 10 December. The printer runs, and with the Hot Pink filament the first wave is complete. From the second wave the eye glasses are still on their way, and the motors are not ordered yet.</dd>
         </dl>
@@ -141,7 +141,7 @@
         <div class="head"><h3>The printer's first print</h3><span class="when">10 Dec 2026</span><span class="pill done">Done</span></div>
         <dl class="track">
           <dt>Build</dt><dd>Set up the printer. Nothing of the robot yet.</dd>
-          <dt>Printing</dt><dd>A name plate that says OSCAR. A short print, so she can watch it from start to finish.</dd>
+          <dt>Printing</dt><dd>A name plate with his name. A short print, so she can watch it from start to finish.</dd>
           <dt>Her part</dt><dd class="hers">Picks the colour, presses start, watches the first layer go down, and peels the part off the plate once it is cool.</dd>
           <dt>Idea</dt><dd>A printer draws a thing in thin layers.</dd>
           <dt>Done when</dt><dd>She holds something she made appear.</dd>
@@ -155,12 +155,12 @@
       <div class="body">
         <div class="head"><h3>An arm that waves</h3><span class="when">9 Dec 2026</span><span class="pill done">Done</span></div>
         <dl class="track">
-          <dt>Build</dt><dd>One servo, the Arduino and a turning knob on the desk, with no robot around them yet. Oscar's own <a href="blocks.html">block editor</a>, a page of picture blocks, served by the Pi.</dd>
+          <dt>Build</dt><dd>One servo, the Arduino and a turning knob on the desk, with no robot around them yet. MaRobo's own <a href="blocks.html">block editor</a>, a page of picture blocks, served by the Pi.</dd>
           <dt>Printing</dt><dd>One arm with its hand, and a desk stand that holds the arm servo.</dd>
           <dt>Her part</dt><dd class="hers">Turns the knob and the arm follows. Then makes the arm wave by itself with three picture blocks in the block editor.</dd>
           <dt>Idea</dt><dd>Motors do what signals tell them.</dd>
           <dt>Done when</dt><dd>The arm waves at her without anyone touching it.</dd>
-          <dt>Documents</dt><dd><a href="files/oscar-arm-assembly-drawing.pdf">Arm assembly drawing</a> (PDF, 5 sheets) and <a href="files/oscar-wiring-mission-2.pdf">wiring on the desk</a> (PDF, 4 sheets).</dd>
+          <dt>Documents</dt><dd><a href="files/marobo-arm-assembly-drawing.pdf">Arm assembly drawing</a> (PDF, 5 sheets) and <a href="files/marobo-wiring-mission-2.pdf">wiring on the desk</a> (PDF, 4 sheets).</dd>
           <dt>Status</dt><dd>Done on 9 December. She took the printed parts off the plate, tested the servo with the knob and built a wave in the block editor. I did the breadboard, the assembly and the wiring. Three things went wrong on the way, and the arm's joints needed new sizes. <a href="log.html#2026-12-09-mission-2">Log entry with her program</a>.</dd>
         </dl>
       </div>
@@ -169,14 +169,14 @@
     <li class="phase">
       <div class="num">3</div>
       <div class="body">
-        <div class="head"><h3>Oscar's eye</h3><span class="when">Dec 2026</span><span class="pill now">In progress</span></div>
+        <div class="head"><h3>MaRobo's eye</h3><span class="when">Dec 2026</span><span class="pill now">In progress</span></div>
         <dl class="track">
           <dt>Build</dt><dd>Fit the camera into one eye and connect it to the Pi. The stock video stream supports Raspberry Pi CSI cameras only. A magnifying lens in front of the camera would blur everything beyond arm's length, so both eyes get a double-domed watch glass of even thickness instead. It should look curved without magnifying. That is reasoning, tested first with the spare glass.</dd>
           <dt>Printing</dt><dd>One eye: front, middle, back and camera mount.</dd>
           <dt>Her part</dt><dd class="hers">Paints rust and dirt on the eye with acrylics. Looks at herself through it on the screen and zooms in until the picture turns into squares.</dd>
           <dt>Idea</dt><dd>A camera is an eye, and its picture is made of small squares.</dd>
-          <dt>Done when</dt><dd>She sees her own face through Oscar's eye.</dd>
-          <dt>Status</dt><dd>9 December: the Raspberry Pi is set up and the camera works on the desk. Its picture streams to a browser on the home network, and nothing is recorded. The camera cable fits the neck channel, and the four parts of the camera eye are ready to print. Next: print the eye, mount the camera behind it, and start the eye view when Oscar boots. <a href="log.html#2026-12-09-mission-3">Log entry</a>.</dd>
+          <dt>Done when</dt><dd>She sees her own face through MaRobo's eye.</dd>
+          <dt>Status</dt><dd>9 December: the Raspberry Pi is set up and the camera works on the desk. Its picture streams to a browser on the home network, and nothing is recorded. The camera cable fits the neck channel, and the four parts of the camera eye are ready to print. Next: print the eye, mount the camera behind it, and start the eye view when MaRobo boots. <a href="log.html#2026-12-09-mission-3">Log entry</a>.</dd>
         </dl>
       </div>
     </li>
@@ -212,11 +212,11 @@
     <li class="phase">
       <div class="num">6</div>
       <div class="body">
-        <div class="head"><h3>Oscar's voice</h3><span class="when">Jan 2027</span><span class="pill">Not started</span></div>
+        <div class="head"><h3>MaRobo's voice</h3><span class="when">Jan 2027</span><span class="pill">Not started</span></div>
         <dl class="track">
           <dt>Build</dt><dd>Speaker, amplifier and microphone on the Pi, with a hardware switch that cuts the microphone. One controller button per sound. The web interface plays any <code>.wav</code> file dropped into its sounds folder.</dd>
           <dt>Printing</dt><dd>Wheels and wheel frames start in the background. Many small prints.</dd>
-          <dt>Her part</dt><dd class="hers">Records Oscar's sounds.</dd>
+          <dt>Her part</dt><dd class="hers">Records MaRobo's sounds.</dd>
           <dt>Idea</dt><dd>Sound can be caught, kept and played back.</dd>
           <dt>Done when</dt><dd>It answers a button with a sound she recorded.</dd>
         </dl>
@@ -226,7 +226,7 @@
     <li class="phase">
       <div class="num">7</div>
       <div class="body">
-        <div class="head"><h3>Teach Oscar your toys</h3><span class="when">Jan 2027</span><span class="pill">Not started</span></div>
+        <div class="head"><h3>Teach MaRobo your toys</h3><span class="when">Jan 2027</span><span class="pill">Not started</span></div>
         <dl class="track">
           <dt>Build</dt><dd>Teach mode, AI layer three, on the desk. She holds up an object and says its name, and the Pi takes about twenty pictures. A small pretrained vision model turns each picture into a list of numbers, and a nearest-neighbour classifier compares new pictures against her examples. Retraining takes seconds. The robot says what it thinks it sees and how sure it is.</dd>
           <dt>Printing</dt><dd>More wheel and frame parts.</dd>
@@ -296,13 +296,13 @@
     <li class="phase">
       <div class="num">12</div>
       <div class="body">
-        <div class="head"><h3>Oscar in one piece</h3><span class="when">Mar to Apr 2027</span><span class="pill">Not started</span></div>
+        <div class="head"><h3>MaRobo in one piece</h3><span class="when">Mar to Apr 2027</span><span class="pill">Not started</span></div>
         <dl class="track">
           <dt>Build</dt><dd>Move the head from the desk stand to the body, wire everything a second time, close the body and fit the door.</dd>
           <dt>Printing</dt><dd>Body top, door and the last small parts.</dd>
-          <dt>Her part</dt><dd class="hers">Puts the head on with me. Sticks on the name plate from mission 1. Drives Oscar to someone and makes him wave.</dd>
+          <dt>Her part</dt><dd class="hers">Puts the head on with me. Sticks on the name plate from mission 1. Drives MaRobo to someone and makes him wave.</dd>
           <dt>Idea</dt><dd>The parts she already knows now work together.</dd>
-          <dt>Done when</dt><dd>She drives the whole of Oscar across the room and makes him wave.</dd>
+          <dt>Done when</dt><dd>She drives the whole of MaRobo across the room and makes him wave.</dd>
         </dl>
       </div>
     </li>
@@ -354,7 +354,7 @@
       <span>New. Image embeddings from a small pretrained vision model plus a nearest-neighbour classifier, all on the Pi. Her examples are stored as pictures in folders named after each object, so she can look at exactly what the robot learned from.</span>
     </dd>
   </dl>
-  <p>The stock code is licensed GPL-3.0. Everything I derive from it will be published under the same licence, in the <a href="https://github.com/Alex-vonAllmen/oscar-the-bot">project repository</a>, which already holds the source of this site. Our own new code will be published there too.</p>
+  <p>The stock code is licensed GPL-3.0. Everything I derive from it will be published under the same licence, in the <a href="https://github.com/Alex-vonAllmen/marobo">project repository</a>, which already holds the source of this site. Our own new code will be published there too.</p>
 </section>
 
 <section id="safety">
@@ -391,14 +391,14 @@
   <ul class="plain">
     <li><strong>Driven arms and hands.</strong> The other builder's robot moves its arms at more joints than ours will. That needs new arm parts, more motors and more code, so it comes after mission 13.</li>
     <li><strong>A phone in the controller.</strong> A game controller with a phone clamped in it, showing the camera picture and the web page. Maybe.</li>
-    <li><strong>Not planned: screens in the eyes.</strong> Some builds replace the lenses with small displays. Oscar keeps his glass eye and his camera eye.</li>
+    <li><strong>Not planned: screens in the eyes.</strong> Some builds replace the lenses with small displays. MaRobo keeps his glass eye and his camera eye.</li>
   </ul>
 </section>
 
 <footer>
   <p>This is an unofficial fan build and a personal project. WALL-E is a character owned by Disney and Pixar. This site is not affiliated with or endorsed by either company.</p>
-  <p>My daughter builds Oscar with me. This site does not give her name or age and shows no photo or recording of her. <a href="credits.html#privacy">How the site handles privacy</a>.</p>
-  <p>Our text and our own files are under the <a href="credits.html#licence">MIT licence</a>. Source of this site: <a href="https://github.com/Alex-vonAllmen/oscar-the-bot">github.com/Alex-vonAllmen/oscar-the-bot</a></p>
+  <p>My daughter builds MaRobo with me. This site does not give her name or age and shows no photo or recording of her. <a href="credits.html#privacy">How the site handles privacy</a>.</p>
+  <p>Our text and our own files are under the <a href="credits.html#licence">MIT licence</a>. Source of this site: <a href="https://github.com/Alex-vonAllmen/marobo">github.com/Alex-vonAllmen/marobo</a></p>
 </footer>
 </main>
 </div>

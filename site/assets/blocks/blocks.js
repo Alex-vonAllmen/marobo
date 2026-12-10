@@ -1,4 +1,4 @@
-/* Oscar's block editor, mission 2.
+/* MaRobo's block editor, mission 2.
  *
  * Picture blocks (start, arm up, arm down, wait, repeat) for a child who cannot read yet.
  * The program runs here in the page. Each move goes to the Arduino Uno over Web Serial
@@ -17,7 +17,7 @@
   // ------------------------------------------------------------------ settings
 
   const BAUD = 115200;
-  const STORAGE_KEY = 'oscar-blocks-v1';
+  const STORAGE_KEY = 'marobo-blocks-v1';
   const MOVE_TIMEOUT_MS = 4000;     // a move that takes longer than this is an error
   const READY_TIMEOUT_MS = 3500;    // Uno boot after the port opens (it resets)
   // Same values as the Uno sketch. The on-screen arm uses them when no Uno is connected.
@@ -103,15 +103,15 @@
 
   Blockly.defineBlocksWithJsonArray([
     {
-      type: 'oscar_start',
+      type: 'marobo_start',
       message0: '%1',
       args0: [img(ICON.start, 56, 56, 'start')],
       nextStatement: null,
       style: 'start_blocks',
-      tooltip: 'Start: Oscar does the blocks underneath, top to bottom'
+      tooltip: 'Start: MaRobo does the blocks underneath, top to bottom'
     },
     {
-      type: 'oscar_arm_up',
+      type: 'marobo_arm_up',
       message0: '%1',
       args0: [img(ICON.armUp, 72, 64, 'arm up')],
       previousStatement: null,
@@ -120,7 +120,7 @@
       tooltip: 'Arm up'
     },
     {
-      type: 'oscar_arm_down',
+      type: 'marobo_arm_down',
       message0: '%1',
       args0: [img(ICON.armDown, 72, 64, 'arm down')],
       previousStatement: null,
@@ -129,7 +129,7 @@
       tooltip: 'Arm down'
     },
     {
-      type: 'oscar_wait',
+      type: 'marobo_wait',
       message0: '%1 %2',
       args0: [
         img(ICON.wait, 48, 56, 'wait'),
@@ -143,7 +143,7 @@
       tooltip: 'Wait: one dot short, three dots long'
     },
     {
-      type: 'oscar_repeat',
+      type: 'marobo_repeat',
       message0: '%1 %2',
       args0: [
         img(ICON.repeat, 56, 56, 'repeat'),
@@ -160,7 +160,7 @@
     }
   ]);
 
-  const theme = Blockly.Theme.defineTheme('oscar', {
+  const theme = Blockly.Theme.defineTheme('marobo', {
     base: Blockly.Themes.Classic,
     blockStyles: {
       start_blocks: { colourPrimary: C.pink, colourSecondary: '#F98AA6', colourTertiary: '#B8284F', hat: 'cap' },
@@ -185,10 +185,10 @@
   const toolbox = {
     kind: 'flyoutToolbox',
     contents: [
-      { kind: 'block', type: 'oscar_arm_up' },
-      { kind: 'block', type: 'oscar_arm_down' },
-      { kind: 'block', type: 'oscar_wait' },
-      { kind: 'block', type: 'oscar_repeat' }
+      { kind: 'block', type: 'marobo_arm_up' },
+      { kind: 'block', type: 'marobo_arm_down' },
+      { kind: 'block', type: 'marobo_wait' },
+      { kind: 'block', type: 'marobo_repeat' }
     ]
   };
 
@@ -208,13 +208,13 @@
   // ---------------------------------------------------------- start block, saving
 
   function startBlock() {
-    return workspace.getBlocksByType('oscar_start', false)[0] || null;
+    return workspace.getBlocksByType('marobo_start', false)[0] || null;
   }
 
   function ensureStart() {
     let s = startBlock();
     if (!s) {
-      s = workspace.newBlock('oscar_start');
+      s = workspace.newBlock('marobo_start');
       s.initSvg();
       s.render();
       s.moveBy(40, 40);
@@ -225,6 +225,15 @@
 
   function load() {
     let saved = null;
+    try {
+      // The robot was called Oscar until 10 Dec 2026. Carry a program saved under the
+      // old key over once, with the block types renamed.
+      const old = localStorage.getItem('oscar-blocks-v1');
+      if (old && !localStorage.getItem(STORAGE_KEY)) {
+        localStorage.setItem(STORAGE_KEY, old.replace(/"oscar_/g, '"marobo_'));
+        localStorage.removeItem('oscar-blocks-v1');
+      }
+    } catch (e) { /* storage blocked: start empty */ }
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { saved = null; }
     if (saved) {
       try { Blockly.serialization.workspaces.load(saved, workspace); } catch (e) { workspace.clear(); }
@@ -251,7 +260,7 @@
   const ui = {
     play: $('play'), stop: $('stop'), connect: $('connect'), linkText: $('link-text'),
     status: $('status-text'), statusBar: document.querySelector('.status'),
-    arm: $('arm'), panel: document.querySelector('.oscar'), modeNote: $('mode-note')
+    arm: $('arm'), panel: document.querySelector('.marobo'), modeNote: $('mode-note')
   };
 
   function say(text, warn) {
@@ -333,7 +342,7 @@
       ui.linkText.textContent = text;
       ui.panel.classList.toggle('live', s === 'ready');
       ui.modeNote.textContent = s === 'ready'
-        ? (this.mode === 'bridge' ? 'Oscar is connected through the Pi' : 'Oscar is connected')
+        ? (this.mode === 'bridge' ? 'MaRobo is connected through the Pi' : 'MaRobo is connected')
         : 'On screen only';
     },
 
@@ -366,12 +375,12 @@
         } catch (e2) {
           await this.close();
           this.setState('lost', 'Connect');
-          say('The port opened, but Oscar did not answer. Is the oscar-uno sketch flashed?', true);
+          say('The port opened, but MaRobo did not answer. Is the marobo-uno sketch flashed?', true);
           return false;
         }
       }
       this.setState('ready', 'Connected');
-      say('Oscar is connected. Press play.');
+      say('MaRobo is connected. Press play.');
       return true;
     },
 
@@ -406,7 +415,7 @@
       if (this.reader === reader && this.port) {
         await this.close();
         this.setState('lost', 'Connect');
-        say('Lost the connection to Oscar. Check the USB cable, then press connect.', true);
+        say('Lost the connection to MaRobo. Check the USB cable, then press connect.', true);
         if (this.onEvent) this.onEvent('LOST');
       }
     },
@@ -440,16 +449,16 @@
     },
 
     async bridgeLine(line) {
-      console.log('[oscar] bridge:', line);
+      console.log('[marobo] bridge:', line);
       if (line.startsWith('#BRIDGE UNO-READY')) {
         // The bridge holds the port open, so the Uno does not reset for us. Ask it.
         try {
           await this.send('PING', /^PONG /, 2500);
           this.setState('ready', 'Connected');
-          say('Oscar is connected through the Pi. Press play.');
+          say('MaRobo is connected through the Pi. Press play.');
         } catch (e) {
           this.setState('lost', 'Reconnect');
-          say('The Pi sees the Uno, but the Uno does not answer. Is the oscar-uno sketch flashed?', true);
+          say('The Pi sees the Uno, but the Uno does not answer. Is the marobo-uno sketch flashed?', true);
         }
       } else if (line.startsWith('#BRIDGE UNO-MISSING')) {
         const was = this.state;
@@ -463,7 +472,7 @@
     // ---- common
 
     handleLine(line) {
-      console.log('[oscar] <', line);
+      console.log('[marobo] <', line);
       const w = this.waiters.find((x) => x.match.test(line));
       if (w) {
         this.waiters.splice(this.waiters.indexOf(w), 1);
@@ -498,7 +507,7 @@
     // Send one line, resolve with the first reply that matches.
     async send(cmd, match, timeout) {
       const p = this.expect(match, timeout);
-      console.log('[oscar] >', cmd);
+      console.log('[marobo] >', cmd);
       try {
         if (this.mode === 'bridge') {
           if (!this.ws || this.ws.readyState !== WebSocket.OPEN) throw new Error('not connected');
@@ -521,7 +530,7 @@
     if (!hasSerial) {
       ui.connect.disabled = true;
       link.setState('none', 'Chrome or Edge only');
-      say('This browser cannot talk to Oscar. Open the page in Chrome or Edge, or from the Pi. The arm on screen still works.', true);
+      say('This browser cannot talk to MaRobo. Open the page in Chrome or Edge, or from the Pi. The arm on screen still works.', true);
       return;
     }
     link.setState('none', 'Connect');
@@ -541,7 +550,7 @@
       if (e.target === link.port || e.port === link.port) {
         link.close().then(() => {
           link.setState('lost', 'Connect');
-          say('Oscar was unplugged.', true);
+          say('MaRobo was unplugged.', true);
           if (link.onEvent) link.onEvent('LOST');
         });
       }
@@ -613,16 +622,16 @@
   async function doBlock(block) {
     workspace.highlightBlock(block.id);
     switch (block.type) {
-      case 'oscar_arm_up':
+      case 'marobo_arm_up':
         await moveArm('UP');
         break;
-      case 'oscar_arm_down':
+      case 'marobo_arm_down':
         await moveArm('DOWN');
         break;
-      case 'oscar_wait':
+      case 'marobo_wait':
         await pause(parseInt(block.getFieldValue('TIME'), 10));
         break;
-      case 'oscar_repeat': {
+      case 'marobo_repeat': {
         const times = block.getFieldValue('TIMES');
         const body = block.getInputTargetBlock('DO');
         const n = times === 'forever' ? Infinity : parseInt(times, 10);
@@ -649,11 +658,11 @@
 
   link.onEvent = (what) => {
     if (!run) {
-      if (what.startsWith('READY') && link.ready) say('Oscar restarted. If that happens while the arm moves, the servo needs its own 5 V supply.', true);
+      if (what.startsWith('READY') && link.ready) say('MaRobo restarted. If that happens while the arm moves, the servo needs its own 5 V supply.', true);
       return;
     }
     if (what === 'MODE KNOB') stopRun('The knob took over.');
-    else if (what.startsWith('READY')) stopRun('Oscar restarted while moving. The servo probably needs its own 5 V supply (see firmware/README.md).');
+    else if (what.startsWith('READY')) stopRun('MaRobo restarted while moving. The servo probably needs its own 5 V supply (see firmware/README.md).');
     else if (what === 'LOST') stopRun('Lost the connection.');
   };
 
@@ -664,7 +673,7 @@
     ui.play.classList.add('running');
     ui.play.disabled = true;
     ui.stop.disabled = false;
-    say(link.ready ? 'Oscar is moving.' : 'Moving the arm on screen. Connect Oscar to move the real one.');
+    say(link.ready ? 'MaRobo is moving.' : 'Moving the arm on screen. Connect MaRobo to move the real one.');
 
     let error = null;
     try {
@@ -681,7 +690,7 @@
     ui.stop.disabled = true;
 
     if (reason) say(reason, true);
-    else if (error) say(`Stopped: ${error.message}. Oscar did not answer in time.`, true);
+    else if (error) say(`Stopped: ${error.message}. MaRobo did not answer in time.`, true);
     else say(link.ready ? 'Done. Press play again.' : 'Done on screen.');
   }
 

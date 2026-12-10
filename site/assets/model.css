@@ -1,4 +1,4 @@
-/* Oscar the Bot: styles of the 3D model page only. A one-screen tool, so it does not use site.css.
+/* MaRobo: styles of the 3D model page only. A one-screen tool, so it does not use site.css.
    Same palette and typeface as the rest of the site. */
 @font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 400; src: url("fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 500; src: url("fonts/geist-sans-latin-500-normal.woff2") format("woff2"); }

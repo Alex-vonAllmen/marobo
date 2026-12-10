@@ -3,7 +3,7 @@
 | Path | Board | Content |
 |---|---|---|
 | `WIRING-mission-2.md` | — | Wiring document for mission 2: parts, nets, schematic, wire list, breadboard layout, power, checks |
-| `oscar-uno/oscar-uno.ino` | Arduino Uno Rev3 | Mission 2: one arm servo, a knob, and the text commands the block editor sends |
+| `marobo-uno/marobo-uno.ino` | Arduino Uno Rev3 | Mission 2: one arm servo, a knob, and the text commands the block editor sends |
 
 MIT, written from scratch. When code from chillibasket's `walle-replica` sketch is added later, that code stays GPL-3.0.
 
@@ -31,10 +31,10 @@ Power: one MG90S moving the light printed arm usually runs from the Uno's USB su
 
 ## Flash it
 
-1. Open `oscar-uno/oscar-uno.ino` in Arduino IDE 2. The folder name and file name have to match, so keep them as they are.
+1. Open `marobo-uno/marobo-uno.ino` in Arduino IDE 2. The folder name and file name have to match, so keep them as they are.
 2. Plug in the Uno. Pick the board "Arduino Uno" and the port `/dev/cu.usbmodem…`.
 3. Upload (→ button). The Servo library comes with the IDE.
-4. Open the Serial Monitor. Set it to 115200 baud and "New Line". You should see `READY OSCAR-UNO 0.1.0`.
+4. Open the Serial Monitor. Set it to 115200 baud and "New Line". You should see `READY MAROBO-UNO 0.1.0`.
 
 ## Calibration
 
@@ -63,7 +63,7 @@ Text lines at 115200 baud, in any case.
 
 | Send | Reply | Effect |
 |---|---|---|
-| `PING` | `PONG OSCAR-UNO 0.1.0` | Connection check |
+| `PING` | `PONG MAROBO-UNO 0.1.0` | Connection check |
 | `ARM 120` | `OK ARM 120`, later `DONE 120` | Move to 120°, clamped to the limits. Switches to command mode |
 | `UP` / `DOWN` | as `ARM` | The poses for the picture blocks |
 | `CENTER` | as `ARM 90` | |
@@ -72,4 +72,4 @@ Text lines at 115200 baud, in any case.
 | `STATUS` | `STATUS <mode> <angle> <target> <min> <max>` | |
 | other | `ERR …` | |
 
-The Uno sends `READY OSCAR-UNO <version>` after every reset. Opening the port resets it, so a host waits for `READY` before it sends anything. In command mode, turning the knob by 20° or more, held for 0.4 s, gives control back to the knob (a short jump while the servo moves does not count), and the Uno sends `MODE KNOB`. A block program should wait for `DONE` before its next move.
+The Uno sends `READY MAROBO-UNO <version>` after every reset. Opening the port resets it, so a host waits for `READY` before it sends anything. In command mode, turning the knob by 20° or more, held for 0.4 s, gives control back to the knob (a short jump while the servo moves does not count), and the Uno sends `MODE KNOB`. A block program should wait for `DONE` before its next move.

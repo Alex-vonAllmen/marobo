@@ -1,4 +1,4 @@
-# Oscar on the Raspberry Pi
+# MaRobo on the Raspberry Pi
 
 `bridge.py` runs on the Pi. It serves the website, block editor included, and passes the editor's commands to the Arduino Uno on the Pi's USB port. The page then works from any computer, tablet or phone on the home network, in any browser. Web Serial is not needed.
 
@@ -8,42 +8,55 @@ browser  --WebSocket /ws-->  bridge.py on the Pi  --USB serial 115200-->  Uno
 
 The commands are the same as with the Uno on the Mac (see `firmware/README.md`). The block programs do not change.
 
-## Install
+## Rename from Oscar (10 Dec 2026)
 
-From the Mac, in the repo folder. `oscar` is an SSH host alias for the Pi. If it is not set up yet, add this to `~/.ssh/config` on the Mac, with your user name on the Pi:
+For a Pi that was set up when the robot was still called Oscar (host `oscar.local`, folder `~/oscar`, service `oscar-bridge`). Once, from the Mac, in the repo folder:
 
 ```
-Host oscar
-  HostName oscar.local
+scp pi/rename-to-marobo.sh oscar:~/
+ssh -t oscar 'bash ~/rename-to-marobo.sh'
+```
+
+The script removes the old service, moves `~/oscar` to `~/marobo`, sets the host name to `marobo` and reboots. Meanwhile, in `~/.ssh/config` on the Mac, change `Host oscar` to `Host marobo` and `HostName oscar.local` to `HostName marobo.local`. Then install the bridge as below (the folder exists already), and flash the Uno with sketch 0.1.6 (see "Flash the Uno without unplugging it"). The first `ssh marobo` asks to confirm the host key once, because the name is new.
+
+The block editor saves her program in the browser, per address. A program saved at `oscar.local:8080` does not show up at `marobo.local:8080`; rebuild it, it is a few blocks.
+
+## Install
+
+From the Mac, in the repo folder. `marobo` is an SSH host alias for the Pi. If it is not set up yet, add this to `~/.ssh/config` on the Mac, with your user name on the Pi:
+
+```
+Host marobo
+  HostName marobo.local
   User your-user-on-the-pi
 ```
 
 Then:
 
 ```
-ssh oscar 'mkdir -p ~/oscar'
-scp -r pi site oscar:~/oscar/
-ssh -t oscar 'cd ~/oscar/pi && chmod +x install.sh && ./install.sh'
+ssh marobo 'mkdir -p ~/marobo'
+scp -r pi site marobo:~/marobo/
+ssh -t marobo 'cd ~/marobo/pi && chmod +x install.sh && ./install.sh'
 ```
 
-The script installs `python3-aiohttp` and `python3-serial` with apt, adds your user to the `dialout` group for the serial port, and sets up the service `oscar-bridge`, which starts at boot.
+The script installs `python3-aiohttp` and `python3-serial` with apt, adds your user to the `dialout` group for the serial port, and sets up the service `marobo-bridge`, which starts at boot.
 
-Then plug the Uno into the Pi and open <http://oscar.local:8080/blocks.html>.
+Then plug the Uno into the Pi and open <http://marobo.local:8080/blocks.html>.
 
 ## Update after changes
 
 ```
-scp -r pi site oscar:~/oscar/
-ssh oscar 'sudo systemctl restart oscar-bridge'
+scp -r pi site marobo:~/marobo/
+ssh marobo 'sudo systemctl restart marobo-bridge'
 ```
 
 ## When something does not work
 
 | What | Command on the Pi |
 |---|---|
-| Live log, every line to and from the Uno | `journalctl -u oscar-bridge -f` |
-| Is it running? | `systemctl status oscar-bridge` |
-| Restart | `sudo systemctl restart oscar-bridge` |
+| Live log, every line to and from the Uno | `journalctl -u marobo-bridge -f` |
+| Is it running? | `systemctl status marobo-bridge` |
+| Restart | `sudo systemctl restart marobo-bridge` |
 | Does the Pi see the Uno? | `ls /dev/serial/by-id/` |
 
 The log shows each command (`> UP`) and each answer (`< DONE 115`). A `< READY` in the middle of a program means the Uno restarted.
@@ -52,12 +65,12 @@ Only one program can hold the Uno's port. While the bridge runs, nothing else on
 
 ## Flash the Uno without unplugging it
 
-1. On the Mac, in the Arduino IDE: Sketch > Export Compiled Binary. The file lands in `firmware/oscar-uno/build/arduino.avr.uno/oscar-uno.ino.hex`.
+1. On the Mac, in the Arduino IDE: Sketch > Export Compiled Binary. The file lands in `firmware/marobo-uno/build/arduino.avr.uno/marobo-uno.ino.hex`.
 2. Copy it over and flash:
 
 ```
-scp firmware/oscar-uno/build/arduino.avr.uno/oscar-uno.ino.hex oscar:~/oscar/
-ssh -t oscar '~/oscar/pi/flash.sh ~/oscar/oscar-uno.ino.hex'
+scp firmware/marobo-uno/build/arduino.avr.uno/marobo-uno.ino.hex marobo:~/marobo/
+ssh -t marobo '~/marobo/pi/flash.sh ~/marobo/marobo-uno.ino.hex'
 ```
 
 `flash.sh` installs avrdude the first time, stops the bridge, flashes, and starts the bridge again.

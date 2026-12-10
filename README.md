@@ -1,10 +1,10 @@
-# Oscar the Bot
+# MaRobo
 
-Build log, plan and files for Oscar, a 3D-printed, tank-tracked Wall-E replica with a brain a child can talk to and teach.
+Build log, plan and files for MaRobo, a 3D-printed, tank-tracked Wall-E replica with a brain a child can talk to and teach.
 
 The robot body follows [chillibasket's open-source Wall-E replica](https://wired.chillibasket.com/3d-printed-wall-e/). This project adds three AI layers on top: face following, a voice loop with a language model, and a game in which a child teaches the robot to recognise her toys.
 
-Website: `https://oscar.vonallmen.co` (not live yet).
+Website: `https://marobo.vonallmen.co` (not live yet).
 
 ## What is in this repository
 
@@ -14,7 +14,7 @@ Website: `https://oscar.vonallmen.co` (not live yet).
 | `site/log.html` | Build log. New entries go at the top, from the template in the comment |
 | `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script, and for mission 2 the arm assembly drawing and the wiring sheets (PDF) |
 | `site/photos/` | Build photos, one folder per date, prepared with `tools/prep_photos.py` |
-| `site/blocks.html` | Oscar's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) |
+| `site/blocks.html` | MaRobo's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) |
 | `pi/` | Bridge for the Raspberry Pi: serves the site and passes the block editor's commands to the Uno. `pi/README.md` has the install steps |
 | `site/assets/` | Stylesheet, fonts (served from the site), the script that shows the latest log entries on the home page |
 | `tools/prep_photos.py` | Resizes photos and removes all metadata, including location |
@@ -22,7 +22,7 @@ Website: `https://oscar.vonallmen.co` (not live yet).
 | `firmware/` | Arduino code. `firmware/README.md` has wiring, flashing and the command list |
 | `deploy/deploy.yml` | GitHub Actions workflow that copies `site/` to the server. Manual trigger only. Moves to `.github/workflows/` once the server is ready |
 
-The Arduino sketch for mission 2 is in `firmware/oscar-uno/`. The Pi code follows from mission 3.
+The Arduino sketch for mission 2 is in `firmware/marobo-uno/`. The Pi code follows from mission 3.
 
 ## View the site locally
 

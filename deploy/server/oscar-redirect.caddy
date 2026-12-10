@@ -1,0 +1,4 @@
+# Old address of the MaRobo site (called Oscar until 10 Dec 2026). Forwards every path to the new name.
+oscar.vonallmen.co {
+	redir https://marobo.vonallmen.co{uri} permanent
+}

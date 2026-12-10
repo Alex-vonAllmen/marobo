@@ -1,10 +1,10 @@
-// Oscar the Bot - Arduino Uno sketch, mission 2 ("An arm that waves")
+// MaRobo - Arduino Uno sketch, mission 2 ("An arm that waves")
 //
 // One servo (the arm) on D9, one potentiometer (the knob) on A0.
 //
 // Modes
 //   KNOB  default after power-up. The arm follows the knob.
-//   CMD   the arm follows text commands from the Mac (Oscar's block editor,
+//   CMD   the arm follows text commands from the Mac (MaRobo's block editor,
 //         or the Arduino IDE Serial Monitor). The first ARM command switches
 //         to CMD. Turning the knob clearly takes control back (KNOB again).
 //   CAL   calibration for adults. The knob drives the full 0..180 degrees,
@@ -12,7 +12,7 @@
 //         real up and down limits of the arm on the stand.
 //
 // Serial: 115200 baud, one command per line, newline-terminated, any case.
-//   PING          -> PONG OSCAR-UNO <version>
+//   PING          -> PONG MAROBO-UNO <version>
 //   ARM <deg>     -> OK ARM <deg>   (clamped to ARM_MIN..ARM_MAX)
 //                    DONE <deg>     (when the arm has arrived)
 //   UP / DOWN     -> same as ARM ARM_UP / ARM ARM_DOWN
@@ -21,7 +21,7 @@
 //   CAL           -> OK CAL, then "CAL <deg>" lines while the knob moves
 //   STATUS        -> STATUS <mode> <angle> <target> <min> <max>
 //   anything else -> ERR <reason>
-// Unprompted lines: READY OSCAR-UNO <version> after reset,
+// Unprompted lines: READY MAROBO-UNO <version> after reset,
 //                   MODE KNOB when the knob takes over.
 //
 // Note: opening the serial port resets the Uno. A host must wait for READY.
@@ -32,7 +32,7 @@
 
 // ---------------------------------------------------------------- settings
 
-const char VERSION[] = "0.1.5";
+const char VERSION[] = "0.1.6";  // 0.1.6: renamed from OSCAR-UNO to MAROBO-UNO, no other change
 
 const uint8_t SERVO_PIN = 9;
 const uint8_t KNOB_PIN = A0;
@@ -166,7 +166,7 @@ void handleLine(char* cmd) {
   if (*cmd == '\0') return;
 
   if (strcmp(cmd, "PING") == 0) {
-    Serial.print(F("PONG OSCAR-UNO "));
+    Serial.print(F("PONG MAROBO-UNO "));
     Serial.println(VERSION);
   } else if (strncmp(cmd, "ARM", 3) == 0 && (cmd[3] == ' ' || cmd[3] == '\0')) {
     int deg;
@@ -297,7 +297,7 @@ void setup() {
   arm.write(angle);  // set the position before the first pulse goes out
   arm.attach(SERVO_PIN);
 
-  Serial.print(F("READY OSCAR-UNO "));
+  Serial.print(F("READY MAROBO-UNO "));
   Serial.println(VERSION);
 }
 

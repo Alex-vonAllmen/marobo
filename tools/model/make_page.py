@@ -1,4 +1,4 @@
-# Builds the public 3D model page for oscar.vonallmen.co from the working viewer (site/index.html).
+# Builds the public 3D model page for marobo.vonallmen.co from the working viewer (site/index.html).
 # The site allows only scripts, styles and fonts served from itself: no inline script, no inline style, no import map.
 import re, shutil
 src = open('site/index.html').read()
@@ -11,7 +11,7 @@ FONTS = '''@font-face { font-family: "Geist"; font-style: normal; font-display: 
 @font-face { font-family: "Geist Mono"; font-style: normal; font-display: swap; font-weight: 400; src: url("fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Geist Mono"; font-style: normal; font-display: swap; font-weight: 500; src: url("fonts/geist-mono-latin-500-normal.woff2") format("woff2"); }
 '''
-css = '/* Oscar the Bot: styles of the 3D model page only. A one-screen tool, so it does not use site.css.\n   Same palette and typeface as the rest of the site. */\n' + FONTS + css.split('*/', 1)[1]
+css = '/* MaRobo: styles of the 3D model page only. A one-screen tool, so it does not use site.css.\n   Same palette and typeface as the rest of the site. */\n' + FONTS + css.split('*/', 1)[1]
 css += '''
 .gap-top { margin-top: 10px; }
 .back { display: inline-block; margin-bottom: 8px; color: var(--link); font-size: 13px; text-decoration: none; }
@@ -28,7 +28,7 @@ css += '''
 def sub(pat, rep, s, n=1, flags=re.S):
     out, k = re.subn(pat, rep, s, count=n, flags=flags); assert k == n, pat; return out
 body = sub(r'<header>.*?<div class="kpis">', '''<header>
-    <a class="back" href="index.html">&larr; <span class="plate">OSCAR</span> the Bot</a>
+    <a class="back" href="index.html">&larr; <span class="plate">MaRobo</span></a>
     <h1>3D model</h1>
     <p>The whole robot as it stands on 2 December 2026: chillibasket's Wall-E with the community remixes and our own changes. Click a part to see whose design it is. Units are millimetres.</p>
     <div class="kpis">''', body)
@@ -49,7 +49,7 @@ body = sub(r'<details class="notes">.*?</details>', '''<details class="notes"><s
         <li>Grey parts are chillibasket's design, in their assembled positions. His files are under CC BY.</li>
         <li>Blue parts are community remixes: rene1960's neck and eye backs, ZDC's head centre and eye linkages, dmdiego's wheel frames and pinions, JaZzMaN251's soft track links. Each keeps its own licence, shown when you click it.</li>
         <li>Purple and green parts are chillibasket's parts that we changed or merged into one piece.</li>
-        <li>Dark pink parts are designed from scratch for Oscar, under the MIT licence.</li>
+        <li>Dark pink parts are designed from scratch for MaRobo, under the MIT licence.</li>
         <li>Bought parts are simplified. The Raspberry Pi, the camera, the motors and the boards are plain boxes of their outer size. The power button, the screen, the converter and the battery are simple models we drew ourselves. Positions inside the body are not final.</li>
         <li>The battery holder comes from a model without a stated licence, so it is a plain block too.</li>
         <li>Not in the model yet: wiring, distance sensors, microphone, the tray that will hold the electronics.</li>
@@ -69,7 +69,7 @@ js = sub(r"  part: .*?\n  new: .*?\n", "  bought:      { label: 'Bought part, si
 js = sub(r"label: 'Remix, drawn as stock'", "label: 'Remix, simplified'", js)
 js = sub(r"label: 'CAD change open'", "label: 'Change still to design'", js)
 js = sub(r"label: 'Hardware from stock file'", "label: 'Screws and small hardware'", js)
-js = sub(r"fetch\('\./model\.json'\)", "fetch(new URL('./oscar-model.json', import.meta.url))", js)
+js = sub(r"fetch\('\./model\.json'\)", "fetch(new URL('./marobo-model.json', import.meta.url))", js)
 js = sub(r"throw new Error\('model\.json ' \+ res\.status\)", "throw new Error('status ' + res.status)", js)
 js = sub(r"b\.innerHTML = `<span class=\"dot\" style=\"background:\$\{s\.color\}\"></span>\$\{s\.label\} <i>\$\{n\}</i>`;",
          "const dt = document.createElement('span'); dt.className = 'dot'; dt.style.background = s.color; const ct = document.createElement('i'); ct.textContent = n; b.append(dt, ' ' + s.label + ' ', ct);", js)
@@ -79,14 +79,14 @@ js = sub(r"\$\('load'\)\.remove\(\);", "$('start').remove();", js)
 js = sub(r"load\(\)\.catch\(err => \{ \$\('load'\)\.textContent = 'The model could not be loaded: ' \+ err\.message; \}\);",
          "$('start-btn').onclick = () => { const s = $('start').firstElementChild; s.textContent = 'Loading the model'; load().catch(err => { s.textContent = 'The model could not be loaded: ' + err.message; }); };", js)
 assert 'innerHTML' not in js and 'style=' not in body, 'inline style left'
-js = '// Oscar the Bot: 3D model viewer. Uses three.js (MIT licence), served from this site.\n' + js.lstrip('\n')
+js = '// MaRobo: 3D model viewer. Uses three.js (MIT licence), served from this site.\n' + js.lstrip('\n')
 html = '''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D model | Oscar the Bot</title>
-<meta name="description" content="Oscar in 3D: chillibasket's Wall-E with the community remixes and our own changes. Turn it, cut it open, and see whose design each part is.">
+<title>3D model | MaRobo</title>
+<meta name="description" content="MaRobo in 3D: chillibasket's Wall-E with the community remixes and our own changes. Turn it, cut it open, and see whose design each part is.">
 <link rel="preload" href="assets/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
