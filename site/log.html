@@ -57,6 +57,32 @@
     </div>
   </article>
 -->
+  <article class="entry" id="2026-12-10-mission-1">
+    <time datetime="2026-12-10">10 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-10-mission-1">Mission 1 is done: a name plate, and a new name</a></h3>
+      <p>The Hot Pink filament arrived, so mission 1 could run at last. The name plate is a small print: 18 layers in about 18 minutes.</p>
+      <p>This one was hers from start to finish. She picked the colour, decided on the name, sent the print to the printer from Bambu Studio and took the finished plate off the print plate.</p>
+      <figure>
+        <video controls loop muted playsinline preload="none" width="1280" height="720" poster="photos/2026-12-10/name-plate-timelapse.jpg">
+          <source src="photos/2026-12-10/name-plate-timelapse.mp4" type="video/mp4">
+        </video>
+        <figcaption>Timelapse from the camera inside the printer, one picture per layer. <a href="photos/2026-12-10/name-plate-timelapse.mp4">Video file</a>, MP4, 0.6 MB.</figcaption>
+      </figure>
+      <p>The plate does not say OSCAR, because she chose a new name. She thought of Morocco, which is Marokko in German, and of robot, and the plate reads MaRobo. This site still calls him Oscar. The renaming follows as its own step.</p>
+      <div class="pair">
+        <figure>
+          <a href="photos/2026-12-10/printer-screen.jpg"><img src="photos/2026-12-10/printer-screen.jpg" width="1600" height="964" alt="The printer's touch screen at the start of the print. It shows a pink name plate with the letters MaRobo, 0 of 18 layers and 18 minutes to go." loading="lazy"></a>
+          <figcaption>The start: 0 of 18 layers, 18 minutes to go.</figcaption>
+        </figure>
+        <figure>
+          <a href="photos/2026-12-10/name-plate-bed.jpg"><img src="photos/2026-12-10/name-plate-bed.jpg" width="1600" height="1074" alt="A bright pink name plate with the raised letters MaRobo on the textured print bed." loading="lazy"></a>
+          <figcaption>The finished plate on the print bed.</figcaption>
+        </figure>
+      </div>
+      <p>The idea for this mission: a printer draws a thing in thin layers.</p>
+    </div>
+  </article>
   <article class="entry" id="2026-12-09-mission-2">
     <time datetime="2026-12-09">9 Dec 2026</time>
     <div class="body">
@@ -67,11 +93,13 @@
         <a href="photos/2026-12-09/block-editor-wave.png"><img src="photos/2026-12-09/block-editor-wave.png" width="1600" height="916" alt="Oscar's block editor. Under a pink start block hangs a column of picture blocks: arm up, wait, arm down, arm up, arm down, then a repeat block that holds arm up, wait and arm down. On the right a drawn arm on its stand, with the note that Oscar is connected through the Pi." loading="lazy"></a>
         <figcaption>Her program in the block editor, after it ran on the real arm.</figcaption>
       </figure>
-      <!-- PLACEHOLDER: photo of the desk setup. When it is here, prepare it with tools/prep_photos.py into
-           photos/2026-12-09/ and replace this whole figure with a normal one (img, as in the template above). -->
-      <figure class="pending">
-        <div class="frame" role="img" aria-label="Placeholder for a photo that is still to come">Photo follows</div>
-        <figcaption>The desk setup: the arm on its stand, the breadboard with the knob, the Arduino and the Pi.</figcaption>
+      <figure>
+        <a href="photos/2026-12-10/desk-setup-side.jpg"><img src="photos/2026-12-10/desk-setup-side.jpg" width="1600" height="968" alt="A grey printed robot arm with a three-part hand, lifted on a black desk stand. In front of the stand lies a pink name plate. To the left a small breadboard with a turning knob and jumper wires in red, black, blue and orange, and behind it an Arduino with green lights." loading="lazy"></a>
+        <figcaption>The arm on its desk stand, lifted. In front the breadboard with the knob, behind it the Arduino. Photographed on 10 December, with the name plate from mission 1 already in front.</figcaption>
+      </figure>
+      <figure>
+        <a href="photos/2026-12-10/desk-setup-top.jpg"><img src="photos/2026-12-10/desk-setup-top.jpg" width="1600" height="1309" alt="The setup seen from above on a wooden table: a Raspberry Pi in a yellow case with the orange camera cable, a USB cable from it to the Arduino, wires from the Arduino to a breadboard with a knob and on to the servo of the grey arm on its black stand." loading="lazy"></a>
+        <figcaption>The whole setup from above: the Raspberry Pi in its yellow case, the Arduino, the breadboard and the arm on its stand.</figcaption>
       </figure>
       <p>The block editor is a web page built on Google's Blockly, with blocks drawn for someone who cannot read yet. There is no text on any block. The number of repeats and the length of a wait are rows of dots. An arm on screen moves along with the real one, so a program can also be tried without the robot.</p>
       <p>At first the Mac talked to the Uno directly over USB. Now the Raspberry Pi takes over: it serves the page on the home network and passes the commands to the Uno. Any browser, the tablet included, can then program the arm.</p>
