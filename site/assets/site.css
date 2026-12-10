@@ -280,6 +280,9 @@ article.entry h3 a { color: inherit; }
 figure { margin: 0; display: flex; flex-direction: column; gap: var(--s-2); }
 figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; }
 figcaption { font-size: 13px; color: var(--muted); }
+figure video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: #000; }
+/* Two pictures side by side, one above the other on a phone. */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
 /* A photo that is still to come. Swap the whole figure for a normal one with an img. */
 figure.pending .frame { display: grid; place-items: center; aspect-ratio: 16 / 9; padding: var(--s-4); border: 1px dashed var(--line-strong); border-radius: var(--r-sm); background: var(--sunken); color: var(--muted); font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--s-2); }
@@ -324,7 +327,7 @@ footer::before {
   .status div:first-child { border-top: 0; }
   .charge { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
   .phase { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
-  .track, .stack, article.entry, .files li { grid-template-columns: minmax(0, 1fr); }
+  .track, .stack, article.entry, .files li, .pair { grid-template-columns: minmax(0, 1fr); }
   .stack dt { border-bottom: 0; padding-bottom: 0; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .aside, .privacy { padding: var(--s-4) var(--s-5); }
