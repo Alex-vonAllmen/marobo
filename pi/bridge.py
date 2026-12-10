@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Oscar's bridge on the Raspberry Pi.
+"""MaRobo's bridge on the Raspberry Pi.
 
 Serves the website (block editor included) and passes text lines between the
 browser and the Arduino Uno on USB:
@@ -13,7 +13,7 @@ Lines starting with "#BRIDGE" come from the bridge itself:
     #BRIDGE UNO-MISSING          no Uno found, the bridge keeps looking
 
 GET /bridge.json tells the page it is served by the bridge.
-Every line in both directions is logged: journalctl -u oscar-bridge -f
+Every line in both directions is logged: journalctl -u marobo-bridge -f
 
 MIT licence, written from scratch for this project.
 """
@@ -30,7 +30,7 @@ from aiohttp import web, WSMsgType
 
 BAUD = 115200
 BOOT_SECONDS = 2.5          # the Uno resets when the port opens
-log = logging.getLogger('oscar-bridge')
+log = logging.getLogger('marobo-bridge')
 
 
 def find_uno(preferred=None):
@@ -162,7 +162,7 @@ async def handle_index(request):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Oscar's bridge: website plus serial to the Uno")
+    ap = argparse.ArgumentParser(description="MaRobo's bridge: website plus serial to the Uno")
     ap.add_argument('--site', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site'))
     ap.add_argument('--port', type=int, default=8080)
     ap.add_argument('--device', default=None, help='serial device, default: first Arduino found')

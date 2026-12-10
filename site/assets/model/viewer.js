@@ -1,4 +1,4 @@
-// Oscar the Bot: 3D model viewer. Uses three.js (MIT licence), served from this site.
+// MaRobo: 3D model viewer. Uses three.js (MIT licence), served from this site.
 import * as THREE from './three.module.min.js';
 import { OrbitControls } from './OrbitControls.js';
 
@@ -53,7 +53,7 @@ let box = new THREE.Box3(), centre = new THREE.Vector3(), radius = 300;
 function b64(s) { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }
 
 async function load() {
-  const res = await fetch(new URL('./oscar-model.json', import.meta.url));
+  const res = await fetch(new URL('./marobo-model.json', import.meta.url));
   if (!res.ok) throw new Error('status ' + res.status);
   const M = await res.json();
   const buf = b64(M.bin); delete M.bin;

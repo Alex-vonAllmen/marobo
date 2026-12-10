@@ -1,4 +1,4 @@
-/* Oscar's block editor. Grounded Precision base, Sunflower Yellow and Hot Pink from the build.
+/* MaRobo's block editor. Grounded Precision base, Sunflower Yellow and Hot Pink from the build.
    Always light: the blocks are designed against Snow. Fonts are served from this site. */
 
 @font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 400; src: url("../fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
@@ -120,7 +120,7 @@ button:disabled { cursor: default; }
 
 .workspace { position: relative; min-height: 0; }
 
-.oscar {
+.marobo {
   border-left: 1px solid var(--mist);
   background: var(--snow-alt);
   display: flex;
@@ -129,15 +129,15 @@ button:disabled { cursor: default; }
   align-items: center;
   padding: 16px;
 }
-.oscar svg { width: 100%; max-width: 240px; }
-.oscar .desk { fill: var(--mist); }
-.oscar .stand { fill: var(--muted); }
-.oscar .arm { fill: #8A938E; }
-.oscar .hand { stroke: #8A938E; stroke-width: 8; stroke-linecap: round; fill: none; }
-.oscar .shoulder { fill: var(--sun); stroke: var(--ink); stroke-width: 2; }
-.oscar .bolt { fill: var(--ink); }
-.oscar.live .arm { fill: var(--pine); }
-.oscar.live .hand { stroke: var(--pine); }
+.marobo svg { width: 100%; max-width: 240px; }
+.marobo .desk { fill: var(--mist); }
+.marobo .stand { fill: var(--muted); }
+.marobo .arm { fill: #8A938E; }
+.marobo .hand { stroke: #8A938E; stroke-width: 8; stroke-linecap: round; fill: none; }
+.marobo .shoulder { fill: var(--sun); stroke: var(--ink); stroke-width: 2; }
+.marobo .bolt { fill: var(--ink); }
+.marobo.live .arm { fill: var(--pine); }
+.marobo.live .hand { stroke: var(--pine); }
 
 .note {
   margin: 12px 0 0;
@@ -167,7 +167,7 @@ button:disabled { cursor: default; }
 
 @media (max-width: 760px) {
   .stage { grid-template-columns: 1fr; }
-  .oscar { display: none; }
+  .marobo { display: none; }
   .link span#link-text { display: none; }
 }
 

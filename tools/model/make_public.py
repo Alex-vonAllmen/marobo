@@ -1,4 +1,4 @@
-# Public version of the web model for oscar.vonallmen.co.
+# Public version of the web model for marobo.vonallmen.co.
 # Bought parts and the MakerWorld holder become plain boxes, working notes are dropped, every part gets a credit line.
 import json, base64, numpy as np, collections
 d = json.load(open('site/model.json')); raw = base64.b64decode(d['bin']); G = d['geoms']
@@ -26,9 +26,9 @@ CB = 'Design: chillibasket, CC BY.'
 def credit(p):
     n, s = p['name'], p['status']
     if 'MakerWorld' in n or n == 'battery pin holder': return 'From MakerWorld model 449236. No licence is stated there, so it is shown as a plain block.'
-    if s == 'own': return 'Designed for Oscar. MIT licence.'
-    if s == 'mod': return 'chillibasket part (CC BY), changed for Oscar.'
-    if s == 'merged': return 'chillibasket parts (CC BY), merged into one piece for Oscar.'
+    if s == 'own': return 'Designed for MaRobo. MIT licence.'
+    if s == 'mod': return 'chillibasket part (CC BY), changed for MaRobo.'
+    if s == 'merged': return 'chillibasket parts (CC BY), merged into one piece for MaRobo.'
     if s in ('remix', 'remix_stock'):
         if 'dmdiego' in n: return 'Remix by dmdiego, CC BY.'
         if 'ZDC' in n: return 'Remix by ZDC, CC BY.'
@@ -60,8 +60,8 @@ for name, ps in bought.items():
         parts.append(dict(name='battery holder' if holder else name, group=ps[0]['group'], status='remix_stock' if holder else 'bought', printed=bool(holder), color='#44474d' if holder else '#6d7a86', geom=gid, matrix=None, tag=None, opacity=1,
                           note=credit(ps[0]) if holder else 'Bought part, shown as a plain box of its outer size.'))
 blob = base64.b64encode(bytes(out_bin)).decode()
-json.dump(dict(geoms=geoms, parts=parts, bin=blob), open('pub/assets/model/oscar-model.json', 'w'), separators=(',', ':'))
+json.dump(dict(geoms=geoms, parts=parts, bin=blob), open('pub/assets/model/marobo-model.json', 'w'), separators=(',', ':'))
 import os, gzip
-s = open('pub/assets/model/oscar-model.json', 'rb').read(); print('parts', len(parts), 'geoms', len(geoms), 'MB %.2f' % (len(s)/1e6), 'gzip MB %.2f' % (len(gzip.compress(s))/1e6))
+s = open('pub/assets/model/marobo-model.json', 'rb').read(); print('parts', len(parts), 'geoms', len(geoms), 'MB %.2f' % (len(s)/1e6), 'gzip MB %.2f' % (len(gzip.compress(s))/1e6))
 print(collections.Counter(p['status'] for p in parts)); print(collections.Counter(p['note'][:44] for p in parts))
 print('printed', sum(1 for p in parts if p['printed'])); assert '/Users/' not in s.decode() and 'files/' not in s.decode()

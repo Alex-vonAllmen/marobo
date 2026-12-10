@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build log | Oscar the Bot</title>
-<meta name="description" content="Dated progress entries from the Oscar build, newest first.">
+<title>Build log | MaRobo</title>
+<meta name="description" content="Dated progress entries from the MaRobo build, newest first.">
 <link rel="preload" href="assets/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -15,7 +15,7 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-head">
   <div class="inner">
-    <a class="site-name" href="index.html"><span class="plate">OSCAR</span> the Bot</a>
+    <a class="site-name" href="index.html"><span class="plate">MaRobo</span></a>
     <nav class="site-nav" aria-label="Site">
       <ul>
       <li><a href="index.html">Home</a></li>
@@ -35,7 +35,7 @@
 <header>
   <p class="eyebrow">Newest first</p>
   <h1>Build log</h1>
-  <p class="lede">What happened, when, and what went wrong. Photos show Oscar and his parts, never my daughter.</p>
+  <p class="lede">What happened, when, and what went wrong. Photos show MaRobo and his parts, never my daughter.</p>
 </header>
 
 <section id="entries" aria-label="Entries">
@@ -57,6 +57,14 @@
     </div>
   </article>
 -->
+  <article class="entry" id="2026-12-10-new-name">
+    <time datetime="2026-12-10">10 Dec 2026</time>
+    <div class="body">
+      <h3><a href="#2026-12-10-new-name">Oscar is now MaRobo</a></h3>
+      <p>She renamed the robot. Her name plate says MaRobo, and now the rest of the project does too: this site, the block editor, the Arduino sketch and the Pi. The site moved to marobo.vonallmen.co, and the old address forwards here. The code is at <a href="https://github.com/Alex-vonAllmen/marobo">github.com/Alex-vonAllmen/marobo</a>.</p>
+      <p>Older entries keep the name he had at the time.</p>
+    </div>
+  </article>
   <article class="entry" id="2026-12-10-mission-1">
     <time datetime="2026-12-10">10 Dec 2026</time>
     <div class="body">
@@ -69,7 +77,7 @@
         </video>
         <figcaption>Timelapse from the camera inside the printer, one picture per layer. <a href="photos/2026-12-10/name-plate-timelapse.mp4">Video file</a>, MP4, 0.6 MB.</figcaption>
       </figure>
-      <p>The plate does not say OSCAR, because she chose a new name. She thought of Morocco, which is Marokko in German, and of robot, and the plate reads MaRobo. This site still calls him Oscar. The renaming follows as its own step.</p>
+      <p>The plate does not say OSCAR, because she chose a new name. She thought of Morocco, which is Marokko in German, and of robot, and the plate reads MaRobo. From today the whole site uses it.</p>
       <div class="pair">
         <figure>
           <a href="photos/2026-12-10/printer-screen.jpg"><img src="photos/2026-12-10/printer-screen.jpg" width="1600" height="964" alt="The printer's touch screen at the start of the print. It shows a pink name plate with the letters MaRobo, 0 of 18 layers and 18 minutes to go." loading="lazy"></a>
@@ -87,10 +95,10 @@
     <time datetime="2026-12-09">9 Dec 2026</time>
     <div class="body">
       <h3><a href="#2026-12-09-mission-2">Mission 2 is done: the arm waves</a></h3>
-      <p>The arm on the desk stand moves. One servo turns the whole arm at the shoulder, and an Arduino Uno drives it. The first activity was a knob on a breadboard: turn it, and the arm follows. The second was Oscar's own <a href="blocks.html">block editor</a>, where a program is made of picture blocks instead of words: arm up, arm down, wait, repeat. Three blocks are enough for a wave.</p>
+      <p>The arm on the desk stand moves. One servo turns the whole arm at the shoulder, and an Arduino Uno drives it. The first activity was a knob on a breadboard: turn it, and the arm follows. The second was MaRobo's own <a href="blocks.html">block editor</a>, where a program is made of picture blocks instead of words: arm up, arm down, wait, repeat. Three blocks are enough for a wave.</p>
       <p>She took the printed parts off the plate, tested the servo with the knob and built the program in the picture. I set up the breadboard, put the arm together and wired the Arduino, the Pi and the breadboard.</p>
       <figure>
-        <a href="photos/2026-12-09/block-editor-wave.png"><img src="photos/2026-12-09/block-editor-wave.png" width="1600" height="916" alt="Oscar's block editor. Under a pink start block hangs a column of picture blocks: arm up, wait, arm down, arm up, arm down, then a repeat block that holds arm up, wait and arm down. On the right a drawn arm on its stand, with the note that Oscar is connected through the Pi." loading="lazy"></a>
+        <a href="photos/2026-12-09/block-editor-wave.png"><img src="photos/2026-12-09/block-editor-wave.png" width="1600" height="916" alt="MaRobo's block editor. Under a pink start block hangs a column of picture blocks: arm up, wait, arm down, arm up, arm down, then a repeat block that holds arm up, wait and arm down. On the right a drawn arm on its stand, with the note that MaRobo is connected through the Pi." loading="lazy"></a>
         <figcaption>Her program in the block editor, after it ran on the real arm.</figcaption>
       </figure>
       <figure>
@@ -110,7 +118,7 @@
         <li>Programs stopped after one round. When the servo starts, it pulls the supply voltage down, the knob reading jumps, and the Uno took that as someone turning the knob. Now a turn has to last 0.4 seconds before the knob takes over.</li>
       </ul>
       <p>The idea for this mission: motors do what signals tell them.</p>
-      <p>Two documents show how it is built: the <a href="files/oscar-arm-assembly-drawing.pdf">arm assembly drawing</a> and the <a href="files/oscar-wiring-mission-2.pdf">wiring on the desk</a>, both PDF. The code is on <a href="https://github.com/Alex-vonAllmen/oscar-the-bot">GitHub</a>, in the <code>firmware/</code> and <code>pi/</code> folders.</p>
+      <p>Two documents show how it is built: the <a href="files/marobo-arm-assembly-drawing.pdf">arm assembly drawing</a> and the <a href="files/marobo-wiring-mission-2.pdf">wiring on the desk</a>, both PDF. The code is on <a href="https://github.com/Alex-vonAllmen/marobo">GitHub</a>, in the <code>firmware/</code> and <code>pi/</code> folders.</p>
     </div>
   </article>
   <article class="entry" id="2026-12-09-mission-3">
@@ -119,7 +127,7 @@
       <h3><a href="#2026-12-09-mission-3">Mission 3 has started: the brain wakes up</a></h3>
       <p>The Raspberry Pi 5 is set up without a screen or keyboard. It runs Raspberry Pi OS Lite, joins the home Wi-Fi and takes logins by SSH key only, with no password login over the network. At idle it sits at 31 &#176;C. With all four cores under load the official cooler kept it under 50 &#176;C, so the fan never needed to start.</p>
       <p>The Camera Module 3 is connected and detected. The first test photo was sharp, the right way up, with normal colours. A small program now streams the camera picture to a browser as a mirror image with continuous autofocus. It works on the home network only, and nothing is recorded or saved.</p>
-      <p>Next: print the eye, mount the camera behind it, and make the eye view start by itself when Oscar boots.</p>
+      <p>Next: print the eye, mount the camera behind it, and make the eye view start by itself when MaRobo boots.</p>
     </div>
   </article>
   <article class="entry" id="2026-12-09-mission-1-waits">
@@ -147,7 +155,7 @@
     <time datetime="2026-12-09">9 Dec 2026</time>
     <div class="body">
       <h3><a href="#2026-12-09-joints">The joints were made for paint</a></h3>
-      <p>None of the arm's joints held. The hand pin fell out, the hand slid off the piston, the end ring rattled. chillibasket explains it in a comment under <a href="https://wired.chillibasket.com/3d-printed-wall-e/">his guide</a>: he sized the fits for painted parts, and bare ones are "probably a bit too loose". His pins have half a millimetre of play. Oscar is printed in his final colours, so we change the sizes and leave the paint for weathering.</p>
+      <p>None of the arm's joints held. The hand pin fell out, the hand slid off the piston, the end ring rattled. chillibasket explains it in a comment under <a href="https://wired.chillibasket.com/3d-printed-wall-e/">his guide</a>: he sized the fits for painted parts, and bare ones are "probably a bit too loose". His pins have half a millimetre of play. MaRobo is printed in his final colours, so we change the sizes and leave the paint for weathering.</p>
     </div>
   </article>
   <article class="entry" id="2026-12-08-arm-stand">
@@ -176,7 +184,7 @@
     <time datetime="2026-11-27">27 Nov 2026</time>
     <div class="body">
       <h3><a href="#2026-11-27-battery">Battery chosen, and glass for the eyes</a></h3>
-      <p>The battery question is closed: Oscar runs on a Bosch Professional 12 V pack, two of them with a dock charger, in a sleeve behind a rear flap. I also ordered the front power button, a latching switch with a red LED ring, and the microphone. Both eyes get a domed watch glass instead of a binocular lens, because a lens would blur the camera. A spare glass comes along to test that first. The drive motors wait until BerryBase has them in stock again.</p>
+      <p>The battery question is closed: MaRobo runs on a Bosch Professional 12 V pack, two of them with a dock charger, in a sleeve behind a rear flap. I also ordered the front power button, a latching switch with a red LED ring, and the microphone. Both eyes get a domed watch glass instead of a binocular lens, because a lens would blur the camera. A spare glass comes along to test that first. The drive motors wait until BerryBase has them in stock again.</p>
     </div>
   </article>
   <article class="entry" id="2026-11-25-first-parts">
@@ -190,7 +198,7 @@
     <time datetime="2026-11-24">24 Nov 2026</time>
     <div class="body">
       <h3><a href="#2026-11-24-rear-flap">A battery flap and a power button, from another builder</a></h3>
-      <p>I went through the photos and the public CAD model of mneuhaus's WALL-E-DORA robot. His battery is a Bosch 12 V tool pack in a sleeve behind a flap in the back panel, and it pulls out to the rear. That is now the direction for Oscar, though not yet a final decision.</p>
+      <p>I went through the photos and the public CAD model of mneuhaus's WALL-E-DORA robot. His battery is a Bosch 12 V tool pack in a sleeve behind a flap in the back panel, and it pulls out to the rear. That is now the direction for MaRobo, though not yet a final decision.</p>
       <p>Two more things come along: a button on the front panel that switches him on, and, after mission 13, arms and hands that move at more joints. Screens in the eyes stay out.</p>
       <p>His body has the same outside size as chillibasket's, but the panels join differently, so they cannot be swapped in one at a time. Details are on the <a href="design.html#dora">design changes page</a>.</p>
     </div>
@@ -216,7 +224,7 @@
     <div class="body">
       <h3><a href="#2026-11-16-fit-model">Everything fits inside, on paper</a></h3>
       <p>I measured the free space inside the body from chillibasket's assembly file and placed a box for each part of our electronics: Pi, battery, Arduino stack, converter, servo driver, speaker and amplifier. Nothing collides, and the boxes fill 57 percent of the space below the neck servos. The tightest gap is 1.4 mm.</p>
-      <figure><a href="files/oscar-fit-model-v2.png"><img src="files/oscar-fit-model-v2.png" width="2080" height="806" alt="Three views of the body with coloured boxes for each electronic component." loading="lazy"></a><figcaption>Fit model v2. The files are on the <a href="downloads.html">downloads page</a>.</figcaption></figure>
+      <figure><a href="files/marobo-fit-model-v2.png"><img src="files/marobo-fit-model-v2.png" width="2080" height="806" alt="Three views of the body with coloured boxes for each electronic component." loading="lazy"></a><figcaption>Fit model v2. The files are on the <a href="downloads.html">downloads page</a>.</figcaption></figure>
     </div>
   </article>
   <article class="entry" id="2026-11-16-plan-v5">
@@ -266,8 +274,8 @@
 </main>
 <footer>
   <p>This is an unofficial fan build and a personal project. WALL-E is a character owned by Disney and Pixar. This site is not affiliated with or endorsed by either company.</p>
-  <p>My daughter builds Oscar with me. This site does not give her name or age and shows no photo or recording of her. <a href="credits.html#privacy">How the site handles privacy</a>.</p>
-  <p>Our text and our own files are under the <a href="credits.html#licence">MIT licence</a>. Source of this site: <a href="https://github.com/Alex-vonAllmen/oscar-the-bot">github.com/Alex-vonAllmen/oscar-the-bot</a></p>
+  <p>My daughter builds MaRobo with me. This site does not give her name or age and shows no photo or recording of her. <a href="credits.html#privacy">How the site handles privacy</a>.</p>
+  <p>Our text and our own files are under the <a href="credits.html#licence">MIT licence</a>. Source of this site: <a href="https://github.com/Alex-vonAllmen/marobo">github.com/Alex-vonAllmen/marobo</a></p>
 </footer>
 </div>
 </body>

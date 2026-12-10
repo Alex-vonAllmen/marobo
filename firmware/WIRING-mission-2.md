@@ -1,12 +1,12 @@
 # Wiring: mission 2, arm on the bench
 
-Drawings: [wiring on the desk](../site/files/oscar-wiring-mission-2.pdf) (PDF, 4 sheets) and the [arm assembly drawing](../site/files/oscar-arm-assembly-drawing.pdf) (PDF, 5 sheets).
+Drawings: [wiring on the desk](../site/files/marobo-wiring-mission-2.pdf) (PDF, 4 sheets) and the [arm assembly drawing](../site/files/marobo-arm-assembly-drawing.pdf) (PDF, 5 sheets).
 
 | | |
 |---|---|
 | Scope | Arduino Uno, one arm servo, one knob, on the desk stand. Not the robot |
-| Firmware | `firmware/oscar-uno/oscar-uno.ino`, version 0.1.5 |
-| Revision | B, 9 December 2026: sketch 0.1.5, arm calibrated on the stand, Mac or Pi as host |
+| Firmware | `firmware/marobo-uno/marobo-uno.ino`, version 0.1.6 |
+| Revision | C, 10 December 2026: robot renamed MaRobo, sketch 0.1.6 (name only). B, 9 December 2026: sketch 0.1.5, arm calibrated on the stand, Mac or Pi as host |
 | Status | Wired and tested on the desk stand, 9 December 2026 |
 
 ## 1. Parts
@@ -135,8 +135,8 @@ The firmware limits (`ARM_MIN`, `ARM_MAX`) keep the arm away from the end stops.
 
 ## 9. Bring-up
 
-1. Plug in USB. Serial Monitor at 115200, "New Line". Reset the Uno: `READY OSCAR-UNO 0.1.5`.
-2. `PING` → `PONG OSCAR-UNO 0.1.5`.
+1. Plug in USB. Serial Monitor at 115200, "New Line". Reset the Uno: `READY MAROBO-UNO 0.1.6`.
+2. `PING` → `PONG MAROBO-UNO 0.1.6`.
 3. Turn R1: the arm follows between 110° and 175°. If the direction is reversed, swap W3 and W4.
 4. `UP` → `OK ARM 115`, then `DONE 115`.
 5. Close the Serial Monitor before the block editor connects. With the Uno on the Pi, the bridge holds the port; see `pi/README.md`.

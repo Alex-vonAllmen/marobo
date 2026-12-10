@@ -6,7 +6,7 @@ The Caddy config and the compose file belong to the Atrekos release bundle and a
 
 | Site | Domain | Web root | Upload user | Caddy file | State |
 |---|---|---|---|---|---|
-| Oscar the Bot | `oscar.vonallmen.co` | `/srv/sites/oscar` | `oscar-deploy` | `oscar.caddy` | DNS done, waiting for Caddy |
+| MaRobo | `marobo.vonallmen.co` | `/srv/sites/marobo` | `marobo-deploy` | `marobo.caddy` | Live. Called `oscar` until 10 Dec 2026; `oscar.vonallmen.co` forwards here (`oscar-redirect.caddy`) |
 | Personal website | `www.vonallmen.co`, `vonallmen.co` forwards to it | `/srv/sites/www` | `www-deploy` | `www.caddy.disabled` | Prepared, not live |
 
 ## Layout on the server
@@ -15,9 +15,10 @@ The Caddy config and the compose file belong to the Atrekos release bundle and a
 /srv/sites/                  root, 755. Mounted read-only into Caddy at the same path
 ├── caddy/                   root, 755. Imported by the Atrekos Caddyfile
 │   ├── _static.caddy        shared settings: files, compression, security and cache headers
-│   ├── oscar.caddy
+│   ├── marobo.caddy
+│   ├── oscar-redirect.caddy old address, forwards to marobo.vonallmen.co
 │   └── www.caddy.disabled   ignored until renamed to www.caddy
-├── oscar/                   oscar-deploy, 755. Uploaded by GitHub Actions
+├── marobo/                  marobo-deploy, 755. Uploaded by GitHub Actions
 └── www/                     www-deploy, 755
 ```
 
@@ -48,30 +49,28 @@ cd /srv/atrekos
 docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 ```
 
-## Step 2: prepare the folders and Oscar
+## Step 2: prepare the folders and MaRobo
 
 Copy this folder's files to the server, then as root:
 
 ```
-sudo ./add-site.sh oscar "$(cat oscar_deploy.pub)"
-sudo install -m 644 -o root -g root _static.caddy oscar.caddy www.caddy.disabled /srv/sites/caddy/
+sudo ./add-site.sh marobo "$(cat marobo_deploy.pub)"
+sudo install -m 644 -o root -g root _static.caddy marobo.caddy www.caddy.disabled /srv/sites/caddy/
 ```
 
-`oscar_deploy.pub` is the public half of the deploy key made on the Mac:
+`marobo_deploy.pub` is the public half of the deploy key made on the Mac:
 
 ```
-ssh-keygen -t ed25519 -f ~/.ssh/oscar_deploy -N "" -C "oscar-the-bot deploy"
+ssh-keygen -t ed25519 -f ~/.ssh/marobo_deploy -N "" -C "marobo deploy"
 ```
 
-If you already created `/srv/oscar` and `oscar-deploy` from the earlier instructions, run the same command anyway. It keeps the user and moves nothing, so delete the empty `/srv/oscar` by hand.
-
-## Step 3: secrets in the Oscar repository
+## Step 3: secrets in the MaRobo repository
 
 ```
 gh secret set DEPLOY_HOST --body "2.31.28.22"
-gh secret set DEPLOY_USER --body "oscar-deploy"
+gh secret set DEPLOY_USER --body "marobo-deploy"
 gh secret set DEPLOY_PATH --body "."
-gh secret set DEPLOY_KEY < ~/.ssh/oscar_deploy
+gh secret set DEPLOY_KEY < ~/.ssh/marobo_deploy
 ssh-keyscan -t ed25519 2.31.28.22 | gh secret set DEPLOY_KNOWN_HOSTS
 ```
 
@@ -87,17 +86,49 @@ docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter c
 
 A reload does not drop connections. Uploading site files needs no reload.
 
+## Rename from oscar to marobo (10 Dec 2026)
+
+The robot was called Oscar until 10 December 2026. The site moves from `/srv/sites/oscar` and `oscar-deploy` to `/srv/sites/marobo` and `marobo-deploy`. The Cloudflare records for `marobo` exist already; the ones for `oscar` stay for the redirect. Do this before the rename pull request is merged, because the merge deploys.
+
+On the Mac, in the repository folder:
+
+```
+ssh-keygen -t ed25519 -f ~/.ssh/marobo_deploy -N "" -C "marobo deploy"
+scp deploy/server/add-site.sh deploy/server/marobo.caddy deploy/server/oscar-redirect.caddy ~/.ssh/marobo_deploy.pub <you>@2.31.28.22:~/
+```
+
+On the server:
+
+```
+sudo ./add-site.sh marobo "$(cat marobo_deploy.pub)"
+sudo rsync -a /srv/sites/oscar/ /srv/sites/marobo/
+sudo chown -R marobo-deploy:marobo-deploy /srv/sites/marobo
+sudo install -m 644 -o root -g root marobo.caddy oscar-redirect.caddy /srv/sites/caddy/
+sudo rm /srv/sites/caddy/oscar.caddy
+```
+
+Then Step 4 (validate and reload). Check: `curl -sI https://marobo.vonallmen.co` answers 200, `curl -sI https://oscar.vonallmen.co/plan.html` answers 301 with `location: https://marobo.vonallmen.co/plan.html`.
+
+Back on the Mac, the secrets for the new upload user:
+
+```
+gh secret set DEPLOY_USER --body "marobo-deploy"
+gh secret set DEPLOY_KEY < ~/.ssh/marobo_deploy
+```
+
+After the first deploy into `/srv/sites/marobo` has run, remove the old user and folder: `sudo deluser --remove-home oscar-deploy` and `sudo rm -r /srv/sites/oscar`. On the Mac, `~/.ssh/oscar_deploy` can go too.
+
 ## Launch www.vonallmen.co
 
 1. On the server: `sudo ./add-site.sh www "$(cat www_deploy.pub)"`.
-2. Deploy the site once into `/srv/sites/www`, with the same workflow as Oscar and its own secrets.
+2. Deploy the site once into `/srv/sites/www`, with the same workflow as MaRobo and its own secrets.
 3. `sudo mv /srv/sites/caddy/www.caddy.disabled /srv/sites/caddy/www.caddy`, then Step 4.
 4. Cloudflare, zone `vonallmen.co`: proxied `A` and `AAAA` records for `www` and for the bare domain `vonallmen.co`, pointing at the server. The records for the bare domain do not affect email (iCloud MX and DKIM records stay as they are).
 5. Open both addresses. The bare domain should forward to `https://www.vonallmen.co`.
 
 Do step 4 last. Proxied records without a matching Caddy site show a Cloudflare error page.
 
-The shared security policy allows nothing from other servers. If the personal site needs something else, give `www.caddy` its own `header` lines instead of changing `_static.caddy`, which Oscar uses too.
+The shared security policy allows nothing from other servers. If the personal site needs something else, give `www.caddy` its own `header` lines instead of changing `_static.caddy`, which MaRobo uses too.
 
 ## Cloudflare zone vonallmen.co, settings as of 24 Nov 2026
 

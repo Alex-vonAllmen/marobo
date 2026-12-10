@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Oscar's eye: live camera picture in the browser (mission 3).
+"""MaRobo's eye: live camera picture in the browser (mission 3).
 
 Run on the Pi:  python3 ~/eye_stream.py
-Open on the Mac: http://oscar.local:8000
+Open on the Mac: http://marobo.local:8000
 
 Local network only. Nothing is recorded or saved; frames exist only in memory.
 MIT licence, see LICENSE in the repository.
@@ -23,12 +23,12 @@ SIZE = (1280, 720)
 MIRROR = True  # show her a mirror image, like looking into a mirror
 
 PAGE = b"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Oscar's eye</title>
+<html><head><meta charset="utf-8"><title>MaRobo's eye</title>
 <style>
 html,body{margin:0;height:100%;background:#1a1a1a}
 img{display:block;width:100%;height:100%;object-fit:contain}
 </style></head>
-<body><img src="/stream.mjpg" alt="Oscar's eye"></body></html>
+<body><img src="/stream.mjpg" alt="MaRobo's eye"></body></html>
 """
 
 
@@ -94,10 +94,10 @@ cam.set_controls({"AfMode": controls.AfModeEnum.Continuous})
 cam.start_recording(JpegEncoder(q=80), FileOutput(frames))
 
 try:
-    logging.info("Oscar's eye is open: http://oscar.local:%d", PORT)
+    logging.info("MaRobo's eye is open: http://marobo.local:%d", PORT)
     Server(("", PORT), Handler).serve_forever()
 except KeyboardInterrupt:
     pass
 finally:
     cam.stop_recording()
-    logging.info("Oscar's eye is closed")
+    logging.info("MaRobo's eye is closed")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Oscar's bridge on the Raspberry Pi as a service that starts at boot.
+# Installs MaRobo's bridge on the Raspberry Pi as a service that starts at boot.
 # Run on the Pi, from this folder:  ./install.sh
 # Expects the website next to this folder: ../site
 set -euo pipefail
@@ -21,10 +21,10 @@ sudo apt-get install -y -qq python3-aiohttp python3-serial
 echo "2/4  Serial port access for $USER_NAME (group dialout)"
 sudo usermod -aG dialout "$USER_NAME"
 
-echo "3/4  Service oscar-bridge"
-sudo tee /etc/systemd/system/oscar-bridge.service >/dev/null <<EOF
+echo "3/4  Service marobo-bridge"
+sudo tee /etc/systemd/system/marobo-bridge.service >/dev/null <<EOF
 [Unit]
-Description=Oscar bridge: block editor and serial link to the Uno
+Description=MaRobo bridge: block editor and serial link to the Uno
 After=network-online.target
 Wants=network-online.target
 
@@ -40,16 +40,16 @@ RestartSec=3
 WantedBy=multi-user.target
 EOF
 sudo systemctl daemon-reload
-sudo systemctl enable --now oscar-bridge
-sudo systemctl restart oscar-bridge
+sudo systemctl enable --now marobo-bridge
+sudo systemctl restart marobo-bridge
 
 echo "4/4  Check"
 sleep 3
-if systemctl is-active --quiet oscar-bridge; then
+if systemctl is-active --quiet marobo-bridge; then
   echo "Running. Open http://$(hostname).local:$PORT/blocks.html"
-  echo "Log: journalctl -u oscar-bridge -f"
+  echo "Log: journalctl -u marobo-bridge -f"
 else
   echo "The service did not start. Last log lines:" >&2
-  journalctl -u oscar-bridge -n 30 --no-pager >&2
+  journalctl -u marobo-bridge -n 30 --no-pager >&2
   exit 1
 fi
