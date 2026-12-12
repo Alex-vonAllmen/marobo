@@ -15,9 +15,16 @@ sudo apt-get install -y -qq --no-install-recommends python3-picamera2
 
 echo "2/4  Camera check"
 sudo systemctl stop marobo-eye 2>/dev/null || true
-if command -v rpicam-hello >/dev/null && ! rpicam-hello --list-cameras 2>/dev/null | grep -q imx708; then
-  echo "No Camera Module 3 found. Check the cable at both ends (contacts towards the board) and reboot." >&2
-  exit 1
+# rpicam-hello prints the camera list on stderr, and grep -q in a pipe would
+# trip pipefail, so capture the whole output first and search it afterwards.
+if command -v rpicam-hello >/dev/null; then
+  CAMERAS="$(rpicam-hello --list-cameras 2>&1 || true)"
+  if ! grep -q imx708 <<<"$CAMERAS"; then
+    echo "No Camera Module 3 found. rpicam-hello said:" >&2
+    echo "$CAMERAS" >&2
+    echo "Check the cable at both ends (contacts towards the board) and reboot." >&2
+    exit 1
+  fi
 fi
 
 echo "3/4  Service marobo-eye"
