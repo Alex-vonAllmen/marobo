@@ -77,6 +77,27 @@ ssh -t marobo '~/marobo/pi/flash.sh ~/marobo/marobo-uno.ino.hex'
 
 Port 8080, because `eye_stream.py` (mission 3) uses 8000. Both can run at the same time.
 
+## MaRobo's eye (mission 3)
+
+`eye_stream.py` streams the camera to <http://marobo.local:8000> as a mirror image. Nothing is recorded or saved. The page has no text: tap the picture to zoom in on that spot, the big + and − buttons zoom in and out, the pink round arrow goes back to the whole picture. The dots at the bottom show how far in she is. At the last two steps every camera pixel is a sharp square.
+
+Install it as a service that starts at boot, from the Mac in the repo folder:
+
+```
+scp -r pi marobo:~/marobo/
+ssh -t marobo 'cd ~/marobo/pi && chmod +x install-eye.sh && ./install-eye.sh'
+```
+
+If the camera sits upside down in the eye, run `./install-eye.sh --rotate 180` instead. `--no-mirror` shows the picture the way the camera sees it.
+
+Only one program can use the camera. To run `eye_stream.py` by hand, stop the service first: `sudo systemctl stop marobo-eye`. Face detection in mission 4 needs the camera too, so it will take over this service rather than run beside it.
+
+| What | Command on the Pi |
+|---|---|
+| Live log | `journalctl -u marobo-eye -f` |
+| Restart | `sudo systemctl restart marobo-eye` |
+| Does the Pi see the camera? | `rpicam-hello --list-cameras` |
+
 The bridge has no password. Anyone on the home network can open the page and move the arm. Do not forward port 8080 to the internet.
 
 MIT licence, written from scratch for this project.
