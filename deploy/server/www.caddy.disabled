@@ -1,6 +1,25 @@
 # Personal website. Not live: Caddy only imports files ending in .caddy.
 # To launch, follow "Launch www.vonallmen.co" in deploy/server/README.md.
+# Keep the site blocks here and in contact/www.caddy of the personal-website repository the same.
 www.vonallmen.co {
+	# Contact form: exactly one request, POST /api/contact, goes to the contact service, a container of its own
+	# that is installed separately (contact/README.md in the personal-website repository).
+	# Every other method and path is the static site. The body is a short JSON text: 16 KiB is far above one.
+	@contact {
+		method POST
+		path /api/contact
+	}
+	request_body @contact {
+		max_size 16KiB
+	}
+
+	# The service counts messages per visitor address, so it is handed exactly one: the address Caddy settled on
+	# (Cloudflare's CF-Connecting-IP from a Cloudflare peer, the TCP peer otherwise; see the Atrekos Caddyfile).
+	reverse_proxy @contact vonallmen-contact:8080 {
+		header_up X-Forwarded-For {client_ip}
+		header_up -Forwarded
+	}
+
 	import static_site /srv/sites/www
 }
 

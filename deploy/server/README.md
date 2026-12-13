@@ -128,6 +128,8 @@ After the first deploy into `/srv/sites/marobo` has run, remove the old user and
 
 Do step 4 last. Proxied records without a matching Caddy site show a Cloudflare error page.
 
+The site file also sends one request, `POST /api/contact`, to the contact form service. That service is a container of its own and is not installed by anything here: the steps are in `contact/README.md` of the personal-website repository. Until it runs, that one path answers 502 and the rest of the site is unaffected.
+
 The shared security policy allows nothing from other servers. If the personal site needs something else, give `www.caddy` its own `header` lines instead of changing `_static.caddy`, which MaRobo uses too.
 
 ## Cloudflare zone vonallmen.co, settings as of 24 Nov 2026
