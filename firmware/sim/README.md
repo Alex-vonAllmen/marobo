@@ -15,6 +15,10 @@ firmware/sim/marobo-uno-sim --test
 
 It prints `98 checks, 0 failed`, or the lines that failed. The checks run on a clock that the test moves, so they take no time. They cover the arm and knob from mission 2 and the head commands from mission 5: waking the servos one after the other, smooth moves, limits, `LOOK`, `RAW`, limits kept over a reset, a missing servo driver.
 
+## Check the binary for the real Uno
+
+`avrsim.c` goes one step further: it runs the machine code that `arduino-cli` builds for the Uno in the AVR simulator simavr, with a model of the servo driver on the I2C pins. That catches what the laptop build cannot, such as a calculation that overflows the Uno's 16-bit numbers. Linux only; the commands are at the top of the file. It prints `46 checks on the AVR binary, 0 failed`.
+
 ## Talk to it
 
 ```
@@ -46,7 +50,8 @@ Then open <http://localhost:8080/head.html> or <http://localhost:8080/blocks.htm
 | `Servo.h`, `Wire.h`, `EEPROM.h` | Stand-ins for the three libraries, so the sketch's `#include` lines work |
 | `sim.cpp` | The checks, and the real-time loop |
 | `fake_uno.py` | Puts the simulator behind a serial port |
+| `avrsim.c` | The checks on the real Uno binary, in simavr |
 
-The simulator checks the logic. It cannot check timing on the real chip, the wiring, or what the servos do mechanically. The sketch is also compiled for the real Uno with `arduino-cli compile -b arduino:avr:uno firmware/marobo-uno`.
+Both check the sketch. Neither can check the wiring, the servo supply, or what the servos do mechanically.
 
 MIT licence, written from scratch for this project.
