@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>MaRobo's eye</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--yellow:#FEC600;--pink:#F5547C;--ink:#1a1a1a}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;overflow:hidden;cursor:zoom-in;touch-action:none}
+#eye{position:absolute;left:0;top:0;max-width:none;
+  image-rendering:crisp-edges;image-rendering:pixelated}
+#eye.moving{transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease}
+.btns{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:18px}
+button{width:96px;height:96px;border-radius:50%;border:6px solid var(--ink);
+  background:var(--yellow);color:var(--ink);font:900 64px/1 system-ui,sans-serif;
+  box-shadow:0 4px 0 rgba(0,0,0,.45);cursor:pointer;padding:0}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+#home{background:var(--pink);font-size:52px}
+#find{position:fixed;left:24px;bottom:24px;display:grid;place-items:center;width:96px;height:96px;
+  border-radius:50%;border:6px solid var(--ink);background:var(--yellow);box-shadow:0 4px 0 rgba(0,0,0,.45)}
+#find svg{width:60px;height:60px;fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#dots{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:14px}
+#dots i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25)}
+#dots i.on{background:var(--pink)}
+</style></head>
+<body>
+<div id="view"><img id="eye" src="/stream.mjpg" alt="MaRobo's eye" draggable="false"></div>
+<div id="dots"></div>
+<a id="find" href="/find" aria-label="Hide and seek: the eye finds you">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 22V8h14M42 8h14v14M56 42v14H42M22 56H8V42"/>
+  <circle cx="24" cy="27" r="2.5"/><circle cx="40" cy="27" r="2.5"/><path d="M22 39c6 6 14 6 20 0"/></svg>
+</a>
+<div class="btns">
+  <button id="in" aria-label="Zoom in">+</button>
+  <button id="out" aria-label="Zoom out">&minus;</button>
+  <button id="home" aria-label="Whole picture">&#8634;</button>
+</div>
+<script>
+const W0 = __W__, H0 = __H__, MAX = __MAX__;
+const view = document.getElementById('view'), eye = document.getElementById('eye');
+const dots = document.getElementById('dots');
+const steps = [];
+for (let z = 1; z <= MAX; z *= 2) steps.push(z);
+steps.forEach(() => dots.appendChild(document.createElement('i')));
+let step = 0, fx = 0.5, fy = 0.5;
+
+function layout(animate) {
+  eye.classList.toggle('moving', !!animate);
+  const W = innerWidth, H = innerHeight;
+  const base = Math.min(W / W0, H / H0);
+  const w = W0 * base * steps[step], h = H0 * base * steps[step];
+  let left = W / 2 - fx * w, top = H / 2 - fy * h;
+  left = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, left));
+  top = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, top));
+  // keep the focus point where the picture really is after clamping
+  fx = (W / 2 - left) / w; fy = (H / 2 - top) / h;
+  Object.assign(eye.style, {width: w + 'px', height: h + 'px', left: left + 'px', top: top + 'px'});
+  [...dots.children].forEach((d, i) => d.classList.toggle('on', i <= step));
+  view.style.cursor = step < steps.length - 1 ? 'zoom-in' : 'default';
+}
+function zoom(delta) {
+  step = Math.max(0, Math.min(steps.length - 1, step + delta));
+  if (step === 0) { fx = 0.5; fy = 0.5; }
+  layout(true);
+}
+view.addEventListener('click', e => {
+  if (step >= steps.length - 1) return;
+  const r = eye.getBoundingClientRect();
+  fx = (e.clientX - r.left) / r.width; fy = (e.clientY - r.top) / r.height;
+  zoom(1);
+});
+document.getElementById('in').onclick = () => zoom(1);
+document.getElementById('out').onclick = () => zoom(-1);
+document.getElementById('home').onclick = () => zoom(-steps.length);
+addEventListener('keydown', e => {
+  if (e.key === '+' || e.key === '=') zoom(1);
+  if (e.key === '-') zoom(-1);
+  if (e.key === '0' || e.key === 'Escape') zoom(-steps.length);
+});
+addEventListener('resize', () => layout(false));
+// If the Pi restarts, pick the picture up again by itself.
+eye.addEventListener('error', () => setTimeout(() => { eye.src = '/stream.mjpg?' + Date.now(); }, 2000));
+layout(false);
+</script>
+</body></html>
