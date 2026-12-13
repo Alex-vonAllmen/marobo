@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Head | MaRobo</title>
+<meta name="description" content="MaRobo's head: a child moves the head and eyes, saves three faces of her own and plays them. Works when the page is opened from the Raspberry Pi in the robot.">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/head/head.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+  <!-- eight faces to choose from: eyes and mouth only, the round button is the head -->
+  <symbol id="f-happy" viewBox="0 0 64 64"><circle cx="22" cy="26" r="4"/><circle cx="42" cy="26" r="4"/><path class="l" d="M18 38c8 10 20 10 28 0"/></symbol>
+  <symbol id="f-sad" viewBox="0 0 64 64"><circle cx="22" cy="28" r="4"/><circle cx="42" cy="28" r="4"/><path class="l" d="M14 20l10-5M50 20l-10-5M20 46c7-8 17-8 24 0"/></symbol>
+  <symbol id="f-curious" viewBox="0 0 64 64"><circle cx="22" cy="28" r="4"/><circle cx="42" cy="26" r="6"/><path class="l" d="M34 14c5-4 11-4 16 0M16 20h12"/><circle class="l" cx="32" cy="44" r="4"/></symbol>
+  <symbol id="f-sleepy" viewBox="0 0 64 64"><path class="l" d="M16 26c4 4 8 4 12 0M36 26c4 4 8 4 12 0M26 42h12M44 8h8l-8 8h8"/></symbol>
+  <symbol id="f-angry" viewBox="0 0 64 64"><circle cx="22" cy="29" r="4"/><circle cx="42" cy="29" r="4"/><path class="l" d="M14 16l12 6M50 16l-12 6M22 45h20"/></symbol>
+  <symbol id="f-love" viewBox="0 0 64 64"><path d="M22 33l-8-8a4.5 4.5 0 0 1 8-4 4.5 4.5 0 0 1 8 4zM42 33l-8-8a4.5 4.5 0 0 1 8-4 4.5 4.5 0 0 1 8 4z"/><path class="l" d="M20 40c7 8 17 8 24 0"/></symbol>
+  <symbol id="f-silly" viewBox="0 0 64 64"><circle cx="22" cy="26" r="4"/><path class="l" d="M36 26c4-4 8-4 12 0M18 38h28"/><path d="M28 38h12v6a6 6 0 0 1-12 0z"/></symbol>
+  <symbol id="f-star" viewBox="0 0 64 64"><path d="M22 17l2.6 5.6 6 .7-4.5 4.2 1.2 6L22 30.5l-5.3 3 1.2-6-4.5-4.2 6-.7zM42 17l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.2 6-.7z"/><path class="l" d="M18 40c8 9 20 9 28 0"/></symbol>
+  <!-- controls -->
+  <symbol id="i-turn" viewBox="0 0 64 64"><path class="l" d="M8 32h48M18 22L8 32l10 10M46 22l10 10-10 10"/></symbol>
+  <symbol id="i-nod" viewBox="0 0 64 64"><path class="l" d="M32 8v48M22 18L32 8l10 10M22 46l10 10 10-10"/></symbol>
+  <symbol id="i-tilt" viewBox="0 0 64 64"><rect class="l" x="14" y="20" width="36" height="24" rx="8" transform="rotate(-18 32 32)"/><circle cx="32" cy="32" r="5"/></symbol>
+  <symbol id="i-neck" viewBox="0 0 64 64"><path class="l" d="M32 56V30M20 56h24"/><rect class="l" x="16" y="10" width="32" height="20" rx="6"/></symbol>
+  <symbol id="i-follow" viewBox="0 0 64 64"><path class="l" d="M8 22V8h14M42 8h14v14M56 42v14H42M22 56H8V42"/><circle cx="24" cy="27" r="3"/><circle cx="40" cy="27" r="3"/><path class="l" d="M22 39c6 6 14 6 20 0"/></symbol>
+  <symbol id="i-rest" viewBox="0 0 64 64"><circle class="l" cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="5"/><path class="l" d="M32 4v12M32 48v12M4 32h12M48 32h12"/></symbol>
+  <symbol id="i-sleep" viewBox="0 0 64 64"><path class="l" d="M46 40A20 20 0 0 1 26 12a22 22 0 1 0 28 28 20 20 0 0 1-8 0z"/><path class="l" d="M40 8h10l-10 10h10"/></symbol>
+  <symbol id="i-save" viewBox="0 0 64 64"><path class="l" d="M32 6v30M20 24l12 12 12-12M10 44v12h44V44"/></symbol>
+  <symbol id="i-slow" viewBox="0 0 64 64"><path class="l" d="M10 20l12 12-12 12"/><path class="l dim" d="M26 20l12 12-12 12M42 20l12 12-12 12"/></symbol>
+  <symbol id="i-normal" viewBox="0 0 64 64"><path class="l" d="M10 20l12 12-12 12M26 20l12 12-12 12"/><path class="l dim" d="M42 20l12 12-12 12"/></symbol>
+  <symbol id="i-fast" viewBox="0 0 64 64"><path class="l" d="M10 20l12 12-12 12M26 20l12 12-12 12M42 20l12 12-12 12"/></symbol>
+  <symbol id="i-blocks" viewBox="0 0 64 64"><rect class="l" x="8" y="8" width="30" height="20" rx="4"/><rect class="l" x="8" y="36" width="48" height="20" rx="4"/></symbol>
+</defs></svg>
+
+<header class="bar">
+  <a class="home" href="index.html" title="MaRobo website"><span class="plate">MaRobo</span></a>
+
+  <div class="acts">
+    <button id="follow" class="big" type="button" aria-pressed="false" aria-label="Follow my face" title="Follow my face">
+      <svg><use href="#i-follow"/></svg>
+    </button>
+    <button id="rest" class="big" type="button" aria-label="Back to the rest position" title="Back to the rest position">
+      <svg><use href="#i-rest"/></svg>
+    </button>
+    <button id="sleep" class="big" type="button" aria-label="Sleep: servos off" title="Sleep: servos off">
+      <svg><use href="#i-sleep"/></svg>
+    </button>
+  </div>
+
+  <div class="links">
+    <a class="link icon" href="blocks.html" title="Block editor" aria-label="Block editor"><svg><use href="#i-blocks"/></svg></a>
+    <span id="link" class="link" data-state="none"><span class="dot" aria-hidden="true"></span><span id="link-text">On screen only</span></span>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="pose" aria-label="Move the head">
+    <div class="ctl eye" id="ctl-eye-a" role="slider" tabindex="0" aria-label="The eye on the left"><svg class="hint"><use href="#i-tilt"/></svg><span class="track"><span class="knob"></span></span></div>
+    <div class="ctl pad" id="ctl-pad" role="group" tabindex="0" aria-label="Turn and nod the head">
+      <svg class="hint h1"><use href="#i-turn"/></svg><svg class="hint h2"><use href="#i-nod"/></svg>
+      <span class="track"><span class="knob"></span></span>
+    </div>
+    <div class="ctl eye" id="ctl-eye-b" role="slider" tabindex="0" aria-label="The eye on the right"><svg class="hint"><use href="#i-tilt"/></svg><span class="track"><span class="knob"></span></span></div>
+    <div class="ctl neck" id="ctl-neck" role="slider" tabindex="0" aria-label="The neck"><svg class="hint"><use href="#i-neck"/></svg><span class="track"><span class="knob"></span></span></div>
+  </section>
+
+  <section class="faces" id="faces" aria-label="Her three faces"></section>
+</main>
+
+<details class="adult" id="adult">
+  <summary>For adults: limits and following</summary>
+  <div class="adult-body">
+    <p>Find the limits before she uses the page. The sliders here ignore the limits and move slowly. Go towards an end until the servo is about to strain, back off a few degrees and press the arrow next to lowest or highest to take the value. Rest is the pose the head returns to. <strong>Save</strong> stores the three values in the Uno. Details: <code>firmware/README.md</code>.</p>
+    <table id="cal">
+      <thead><tr><th>Servo</th><th>Move without limits</th><th>Lowest</th><th>Rest</th><th>Highest</th><th></th><th>Her slider</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="row">
+      <label>Following, turn <select id="set-turn"><option value="1">normal</option><option value="-1">the other way</option></select></label>
+      <label>Following, nod <select id="set-nod"><option value="0">off</option><option value="1">normal</option><option value="-1">the other way</option></select></label>
+    </p>
+    <p>If the head turns away from her when following is on, set turn to the other way.</p>
+  </div>
+</details>
+
+<footer class="status" role="status" aria-live="polite">
+  <span id="status-text">Move the head with the pad and the sliders. Hold the arrow under a face to keep the pose.</span>
+</footer>
+
+<script src="assets/head/head.js"></script>
+</body>
+</html>

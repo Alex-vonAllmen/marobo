@@ -1,12 +1,16 @@
-/* MaRobo's block editor, mission 2.
+/* MaRobo's block editor, missions 2 and 5.
  *
- * Picture blocks (start, arm up, arm down, wait, repeat) for a child who cannot read yet.
+ * Picture blocks (start, arm up, arm down, wait, repeat, show a face) for a child who cannot read yet.
  * The program runs here in the page. Each move goes to the Arduino Uno over Web Serial
  * as one text line (UP, DOWN) and the page waits for the Uno's DONE before the next block.
  * Protocol: firmware/README.md. Without a connection the arm on screen moves instead.
  *
  * Served by the bridge on the Pi (pi/bridge.py), the page sends the same lines over a
  * WebSocket instead, and the Uno is plugged into the Pi. See the link section below.
+ *
+ * The face block (mission 5) plays one of her three faces. They are made on head.html and kept
+ * on the Pi, so the block sends "#FACE 2" to the bridge, which sends the pose to the Uno, and
+ * waits for the Uno's DONE POSE. Without the bridge the block only waits a moment.
  *
  * MIT licence, written from scratch for this project. Blockly is Apache-2.0, see
  * assets/vendor/blockly/LICENSE.
@@ -19,6 +23,7 @@
   const BAUD = 115200;
   const STORAGE_KEY = 'marobo-blocks-v1';
   const MOVE_TIMEOUT_MS = 4000;     // a move that takes longer than this is an error
+  const FACE_TIMEOUT_MS = 6000;     // a slow face on a head that has to wake up first
   const READY_TIMEOUT_MS = 3500;    // Uno boot after the port opens (it resets)
   // Same values as the Uno sketch. The on-screen arm uses them when no Uno is connected.
   const SIM = { up: 115, down: 165, start: 165, degPerSec: 250 };
@@ -75,6 +80,22 @@
       `<path d="M46 30 A18 18 0 1 1 36 13"/>` +
       `<path d="M28 6 L38 13 L29 21"/></g>`)
   };
+
+  // One of her three faces, in the colour of its place on the head page.
+  function faceIcon(colour, line) {
+    return {
+      src: svgUri(56, 56,
+        `<circle cx="28" cy="28" r="24" fill="${colour}" stroke="${C.ink}" stroke-width="4"/>` +
+        `<circle cx="20" cy="23" r="3.5" fill="${line}"/><circle cx="36" cy="23" r="3.5" fill="${line}"/>` +
+        `<path d="M18 33 C23 40 33 40 38 33" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round"/>`),
+      width: 56, height: 56
+    };
+  }
+  const FACES = [
+    Object.assign(faceIcon(C.pink, C.ink), { alt: 'face 1, pink' }),
+    Object.assign(faceIcon(C.sun, C.ink), { alt: 'face 2, yellow' }),
+    Object.assign(faceIcon(C.ocean, C.snow), { alt: 'face 3, blue' })
+  ];
 
   // A row of yellow dots: how many times, or how long.
   function dots(n, size) {
@@ -157,6 +178,17 @@
       nextStatement: null,
       style: 'loop_blocks',
       tooltip: 'Repeat the blocks inside'
+    },
+    {
+      type: 'marobo_face',
+      message0: '%1',
+      args0: [
+        { type: 'field_dropdown', name: 'FACE', options: [[FACES[0], '1'], [FACES[1], '2'], [FACES[2], '3']] }
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      style: 'face_blocks',
+      tooltip: 'Show one of her faces. She makes them on the head page'
     }
   ]);
 
@@ -166,7 +198,8 @@
       start_blocks: { colourPrimary: C.pink, colourSecondary: '#F98AA6', colourTertiary: '#B8284F', hat: 'cap' },
       arm_blocks:   { colourPrimary: C.sun,  colourSecondary: '#FFDB5C', colourTertiary: '#B88F00' },
       wait_blocks:  { colourPrimary: C.ocean, colourSecondary: '#6F93AA', colourTertiary: '#2B4A5E' },
-      loop_blocks:  { colourPrimary: C.pine, colourSecondary: '#4B6A5C', colourTertiary: '#0E1F17' }
+      loop_blocks:  { colourPrimary: C.pine, colourSecondary: '#4B6A5C', colourTertiary: '#0E1F17' },
+      face_blocks:  { colourPrimary: '#8A938E', colourSecondary: '#B3BAB6', colourTertiary: '#5E6762' }
     },
     componentStyles: {
       workspaceBackgroundColour: C.snow,
@@ -187,6 +220,7 @@
     contents: [
       { kind: 'block', type: 'marobo_arm_up' },
       { kind: 'block', type: 'marobo_arm_down' },
+      { kind: 'block', type: 'marobo_face' },
       { kind: 'block', type: 'marobo_wait' },
       { kind: 'block', type: 'marobo_repeat' }
     ]
@@ -432,7 +466,7 @@
         const line = String(e.data).trim();
         if (!line) return;
         if (line.startsWith('#BRIDGE')) this.bridgeLine(line);
-        else this.handleLine(line);
+        else if (!line.startsWith('#')) this.handleLine(line);   // #HEAD lines are for the head page
       };
       ws.onclose = () => {
         if (this.ws !== ws) return;
@@ -590,7 +624,7 @@
     if (!link.ready) return screenArm.moveTo(deg);
     // Both waiters exist before any reply is read: OK and DONE can arrive in one chunk.
     const ok = link.send(cmd, /^OK ARM /, 1500);
-    const arrive = link.expect(/^DONE /, MOVE_TIMEOUT_MS);
+    const arrive = link.expect(/^DONE \d/, MOVE_TIMEOUT_MS);   // the head says DONE POSE, DONE HEAD 90
     arrive.catch(() => {}); // reported through ok, or below
     return ok.then((line) => {
       const target = parseInt(line.split(' ')[2], 10);
@@ -600,6 +634,15 @@
       const at = parseInt(done.split(' ')[1], 10);
       if (!Number.isNaN(at)) screenArm.set(at);
     });
+  }
+
+  // Her faces are kept on the Pi. Without the bridge there is nothing to show.
+  function showFace(n) {
+    if (!link.ready || link.mode !== 'bridge') return pause(900);
+    const ok = link.send('#FACE ' + n, /^OK POSE /, 1500);
+    const arrive = link.expect(/^DONE POSE/, FACE_TIMEOUT_MS);
+    arrive.catch(() => {});
+    return ok.then(() => arrive);
   }
 
   function pause(ms) {
@@ -627,6 +670,9 @@
         break;
       case 'marobo_arm_down':
         await moveArm('DOWN');
+        break;
+      case 'marobo_face':
+        await showFace(block.getFieldValue('FACE'));
         break;
       case 'marobo_wait':
         await pause(parseInt(block.getFieldValue('TIME'), 10));
@@ -690,6 +736,7 @@
     ui.stop.disabled = true;
 
     if (reason) say(reason, true);
+    else if (error && /^ERR face/.test(error.message)) say('That face is empty. Open the head page, make a pose and keep it first.', true);
     else if (error) say(`Stopped: ${error.message}. MaRobo did not answer in time.`, true);
     else say(link.ready ? 'Done. Press play again.' : 'Done on screen.');
   }

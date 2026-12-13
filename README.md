@@ -14,15 +14,16 @@ Website: `https://marobo.vonallmen.co` (not live yet).
 | `site/log.html` | Build log. New entries go at the top, from the template in the comment |
 | `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script, and for mission 2 the arm assembly drawing and the wiring sheets (PDF) |
 | `site/photos/` | Build photos, one folder per date, prepared with `tools/prep_photos.py` |
-| `site/blocks.html` | MaRobo's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) |
-| `pi/` | Code for the Raspberry Pi. The bridge serves the site and passes the block editor's commands to the Uno. The eye streams the camera picture and finds faces in it (missions 3 and 4). `pi/README.md` has the install steps |
+| `site/blocks.html` | MaRobo's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) or through the Pi |
+| `site/head.html` | MaRobo's head: she moves it, keeps three faces and plays them (mission 5). Works when the Pi serves it |
+| `pi/` | Code for the Raspberry Pi. The bridge serves the site, passes the pages' commands to the Uno, keeps her faces, makes the head follow a face and reads the game controller (missions 2 and 5). The eye streams the camera picture and finds faces in it (missions 3 and 4). `pi/README.md` has the install steps |
 | `site/assets/` | Stylesheet, fonts (served from the site), the script that shows the latest log entries on the home page |
 | `tools/prep_photos.py` | Resizes photos and removes all metadata, including location |
 | `deploy/` | Notes for hosting on the server |
 | `firmware/` | Arduino code. `firmware/README.md` has wiring, flashing and the command list |
 | `deploy/deploy.yml` | GitHub Actions workflow that copies `site/` to the server. Manual trigger only. Moves to `.github/workflows/` once the server is ready |
 
-The Arduino sketch for mission 2 is in `firmware/marobo-uno/`.
+The Arduino sketch is in `firmware/marobo-uno/`: the arm from mission 2 and the head servos from mission 5. `firmware/sim/` runs the same sketch on a laptop, with checks.
 
 ## View the site locally
 
