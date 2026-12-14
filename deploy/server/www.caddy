@@ -1,5 +1,5 @@
-# Personal website. Not live: Caddy only imports files ending in .caddy.
-# To launch, follow "Launch www.vonallmen.co" in deploy/server/README.md.
+# Personal website with its contact form. Live; on the server as /srv/sites/caddy/www.caddy.
+# How it got there: "www.vonallmen.co" in deploy/server/README.md.
 # Keep the site blocks here and in contact/www.caddy of the personal-website repository the same.
 www.vonallmen.co {
 	# Contact form: exactly one request, POST /api/contact, goes to the contact service, a container of its own
