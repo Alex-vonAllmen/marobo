@@ -49,7 +49,9 @@ body {
   background: var(--snow);
 }
 
-.home { text-decoration: none; justify-self: start; }
+.left { display: flex; align-items: center; gap: 12px; justify-self: start; }
+.home { text-decoration: none; }
+.link.icon { padding: 0 10px; text-decoration: none; }
 
 .plate {
   display: inline-block;

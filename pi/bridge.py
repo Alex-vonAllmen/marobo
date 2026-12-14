@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """MaRobo's bridge on the Raspberry Pi.
 
-Serves the website (block editor included) and passes text lines between the
-browser and the Arduino Uno on USB:
+Serves the website (block editor and head page included) and passes text lines
+between the browser and the Arduino Uno on USB:
 
     browser  --WebSocket /ws-->  bridge  --serial 115200-->  Uno
 
@@ -12,8 +12,14 @@ Lines starting with "#BRIDGE" come from the bridge itself:
     #BRIDGE UNO-READY <device>   the port is open and the Uno has booted
     #BRIDGE UNO-MISSING          no Uno found, the bridge keeps looking
 
+Since mission 5 the bridge also looks after the head (head.py): her faces,
+following a face, the game controller. Lines from a page that start with "#"
+are for that part and do not go to the Uno, and "#HEAD {...}" lines tell the
+pages about it.
+
 GET /bridge.json tells the page it is served by the bridge.
 Every line in both directions is logged: journalctl -u marobo-bridge -f
+(LOOK lines, which come many times a second, only with --verbose.)
 
 MIT licence, written from scratch for this project.
 """
@@ -30,6 +36,7 @@ from aiohttp import web, WSMsgType
 
 BAUD = 115200
 BOOT_SECONDS = 2.5          # the Uno resets when the port opens
+MAX_LINE = 46               # the Uno's line buffer holds 47 characters
 log = logging.getLogger('marobo-bridge')
 
 
@@ -52,6 +59,7 @@ class Bridge:
         self.ready = False
         self.clients = set()
         self.write_lock = threading.Lock()
+        self.head = None            # head.Head, set in main()
 
     # ---- to the browsers
 
@@ -88,6 +96,8 @@ class Bridge:
             threading.Event().wait(BOOT_SECONDS)
             self.ready = True
             self.broadcast(self.status_line())
+            if self.head:
+                self.loop.call_soon_threadsafe(self.head.uno_ready)
             buf = b''
             try:
                 while True:
@@ -103,6 +113,8 @@ class Bridge:
                         if line:
                             log.info('< %s', line)
                             self.broadcast(line)
+                            if self.head:
+                                self.loop.call_soon_threadsafe(self.head.uno_line, line)
             except (serial.SerialException, OSError) as e:
                 log.warning('lost %s: %s', dev, e)
             finally:
@@ -113,6 +125,8 @@ class Bridge:
                 except Exception:
                     pass
                 self.broadcast('#BRIDGE UNO-MISSING')
+                if self.head:
+                    self.loop.call_soon_threadsafe(self.head.uno_gone)
                 announced_missing = True
                 threading.Event().wait(1.0)
 
@@ -120,7 +134,7 @@ class Bridge:
         if not self.ready or self.ser is None:
             return False
         line = line.strip()
-        if not line or len(line) > 30 or not line.isprintable():
+        if not line or len(line) > MAX_LINE or not line.isprintable():
             return False
         with self.write_lock:
             try:
@@ -128,7 +142,7 @@ class Bridge:
             except (serial.SerialException, OSError) as e:
                 log.warning('write failed: %s', e)
                 return False
-        log.info('> %s', line)
+        log.log(logging.DEBUG if line.upper().startswith('LOOK') else logging.INFO, '> %s', line)
         return True
 
 
@@ -139,11 +153,21 @@ async def handle_ws(request):
     bridge.clients.add(ws)
     log.info('page connected from %s (%d open)', request.remote, len(bridge.clients))
     await ws.send_str(bridge.status_line())
+    if bridge.head:
+        await ws.send_str('#HEAD ' + json.dumps(bridge.head.state(), separators=(',', ':')))
     try:
         async for msg in ws:
             if msg.type == WSMsgType.TEXT:
-                if not bridge.write_line(msg.data):
+                line = msg.data.strip()
+                if line.startswith('#'):
+                    if bridge.head and len(line) <= MAX_LINE:
+                        await bridge.head.command(line, ws)
+                    else:
+                        await ws.send_str('ERR unknown command for the bridge')
+                elif not bridge.write_line(line):
                     await ws.send_str('ERR not sent, Uno not ready')
+                elif bridge.head:
+                    bridge.head.page_line(line)
             elif msg.type == WSMsgType.ERROR:
                 break
     finally:
@@ -166,8 +190,16 @@ def main():
     ap.add_argument('--site', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site'))
     ap.add_argument('--port', type=int, default=8080)
     ap.add_argument('--device', default=None, help='serial device, default: first Arduino found')
+    ap.add_argument('--data', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'),
+                    help='folder for what she made (her faces), default: ../data')
+    ap.add_argument('--eye', default='http://127.0.0.1:8000/faces',
+                    help='where eye_stream.py tells about faces, for following')
+    ap.add_argument('--no-gamepad', action='store_true', help='do not look for a game controller')
+    ap.add_argument('--verbose', action='store_true', help='log LOOK lines too')
     args = ap.parse_args()
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s')
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format='%(asctime)s %(message)s')
+    for noisy in ('asyncio', 'aiohttp.access', 'aiohttp.server', 'aiohttp.client'):
+        logging.getLogger(noisy).setLevel(logging.INFO)
 
     site = os.path.abspath(args.site)
     if not os.path.isfile(os.path.join(site, 'blocks.html')):
@@ -176,10 +208,13 @@ def main():
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     bridge = Bridge(loop, args.device)
+    from head import Head   # here, so that the event loop exists
+    bridge.head = Head(bridge, os.path.abspath(args.data), args.eye, use_gamepad=not args.no_gamepad)
     threading.Thread(target=bridge.serial_thread, daemon=True).start()
 
     app = web.Application()
     app['bridge'] = bridge
+    app.router.add_routes(bridge.head.routes())
     app.router.add_get('/ws', handle_ws)
     app.router.add_get('/bridge.json', handle_info)
     app.router.add_get('/', handle_index)

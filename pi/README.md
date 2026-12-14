@@ -1,6 +1,6 @@
 # MaRobo on the Raspberry Pi
 
-`bridge.py` runs on the Pi. It serves the website, block editor included, and passes the editor's commands to the Arduino Uno on the Pi's USB port. The page then works from any computer, tablet or phone on the home network, in any browser. Web Serial is not needed.
+`bridge.py` runs on the Pi. It serves the website, block editor and head page included, and passes their commands to the Arduino Uno on the Pi's USB port. The pages then work from any computer, tablet or phone on the home network, in any browser. Web Serial is not needed. Since mission 5 the bridge also keeps her faces, makes the head follow a face and reads the game controller (`head.py`, `gamepad.py`).
 
 ```
 browser  --WebSocket /ws-->  bridge.py on the Pi  --USB serial 115200-->  Uno
@@ -39,9 +39,9 @@ scp -r pi site marobo:~/marobo/
 ssh -t marobo 'cd ~/marobo/pi && chmod +x install.sh && ./install.sh'
 ```
 
-The script installs `python3-aiohttp` and `python3-serial` with apt, adds your user to the `dialout` group for the serial port, and sets up the service `marobo-bridge`, which starts at boot.
+The script installs `python3-aiohttp`, `python3-serial` and `python3-evdev` with apt, adds your user to the groups `dialout` (serial port) and `input` (game controller), and sets up the service `marobo-bridge`, which starts at boot.
 
-Then plug the Uno into the Pi and open <http://marobo.local:8080/blocks.html>.
+Then plug the Uno into the Pi and open <http://marobo.local:8080/blocks.html> or <http://marobo.local:8080/head.html>.
 
 ## Update after changes
 
@@ -59,7 +59,7 @@ ssh marobo 'sudo systemctl restart marobo-bridge'
 | Restart | `sudo systemctl restart marobo-bridge` |
 | Does the Pi see the Uno? | `ls /dev/serial/by-id/` |
 
-The log shows each command (`> UP`) and each answer (`< DONE 115`). A `< READY` in the middle of a program means the Uno restarted.
+The log shows each command (`> UP`) and each answer (`< DONE 115`). A `< READY` in the middle of a program means the Uno restarted. `LOOK` lines come many times a second while the head follows or a slider is dragged, so they are left out. To see them, add `--verbose` to the `ExecStart` line in `/etc/systemd/system/marobo-bridge.service`.
 
 Only one program can hold the Uno's port. While the bridge runs, nothing else on the Pi can use it.
 
@@ -150,6 +150,118 @@ python3 pi/tests/fake_eye.py photo.jpg
 
 Then open <http://localhost:8000/find>. `python3 pi/face_finder.py photo.jpg out.jpg` runs the detector on one photo, and `python3 pi/tests/test_face_finder.py` runs the checks.
 
-The bridge has no password. Anyone on the home network can open the page and move the arm. Do not forward port 8080 to the internet.
+## MaRobo's head (mission 5)
+
+Not run on the real head yet: the head is not built. Everything here was tried with a pretend Uno (`firmware/sim/`) and a pretend camera. The controller part was not tried at all, see below.
+
+### Set up
+
+1. Wire the servo driver: `firmware/WIRING-mission-5.md`.
+2. Flash sketch 0.2.0 (see "Flash the Uno without unplugging it").
+3. From the Mac, in the repo folder. `install.sh` runs again because of the new package and group:
+
+```
+scp -r pi site marobo:~/marobo/
+ssh -t marobo 'cd ~/marobo/pi && ./install.sh'
+```
+
+4. Find the limits of the five servos: `firmware/README.md`, "Head limits". Until then the head only moves between 70 and 110 degrees.
+
+### The head page
+
+<http://marobo.local:8080/head.html>. No text she has to read.
+
+| Part of the page | What it does |
+|---|---|
+| Big square with a yellow knob | Left and right turns the head, up and down nods it |
+| Slider left and right of the square | One eye each. The left slider is the eye on the left as she looks at MaRobo |
+| Long slider below | The lower neck joint |
+| Three round faces, pink, yellow, blue | Tap: MaRobo makes that face. A dashed circle is a face she has not made yet |
+| Small picture button under a face | Tap for the next of eight pictures: happy, sad, curious, sleepy, angry, in love, silly, stars |
+| Button with arrows under a face | How fast the head moves into the face: one, two or three arrows |
+| Button with the down arrow, in the face's colour | Hold it for a second: the pose the head has now is kept as this face |
+| Name field | For the name she gives the face. You type it |
+| Top: face in a frame | Following on and off. Pink while on, with a yellow ring while he sees a face |
+| Top: target | Back to the rest pose |
+| Top: moon | Sleep. The servos get no signal. Any move or face wakes them |
+| "For adults" at the bottom | Servo limits, and which way the head turns when it follows |
+
+How she makes a face: move the head with the square and the sliders until it looks right, then hold the down arrow under the pink, yellow or blue face. A slow sad face and a fast happy one are the same kind of thing: a pose and a speed that she chose.
+
+Her faces are kept on the Pi in `~/marobo/data/head.json`, with the settings. Copying `pi/` and `site/` again does not touch that folder. To start over, delete the file and restart the bridge.
+
+In the block editor there is a new grey block with a round face. Its menu has the pink, the yellow and the blue face. The block plays that face and waits until the head is there.
+
+### Following
+
+Following needs the eye service from mission 4 on the same Pi. With following on, the bridge listens to the face positions and turns the head, a little with each picture, until the biggest face is in the middle. No picture goes to the bridge, only positions.
+
+- If the head turns away from her: "For adults" on the head page, set "Following, turn" to "the other way".
+- Nodding along is off at the start. The same place switches it on, in either direction.
+- If nobody is there for three seconds, the head goes slowly back to its rest pose.
+- Moving the head by hand on the page ends following.
+- A face played while following is on changes the whole pose, and following then goes on from there.
+
+How well it follows on the real head is not known yet. The numbers that set it are at the top of `head.py`: `GAIN` (how hard it corrects), `DEAD_ACROSS` (how far off the middle a face may be before the head moves) and `LOST_AFTER`.
+
+### Game controller
+
+Written from the documentation of the Linux input system. I had no controller to try it with, so expect to adjust the button names.
+
+Pair the 8BitDo SN30 Pro once, on the Pi. As far as I know its manual: switch it on with B + Start (the mode for Android and Linux), then hold the small pair button on top for three seconds until the lights run.
+
+```
+bluetoothctl
+  scan on              # wait for a line with 8BitDo and its address
+  pair XX:XX:XX:XX:XX:XX
+  trust XX:XX:XX:XX:XX:XX
+  connect XX:XX:XX:XX:XX:XX
+  quit
+```
+
+After that it connects by itself when it is switched on. The bridge finds it within three seconds and logs `game controller: <name>`.
+
+| Button | Does |
+|---|---|
+| Y (left) | Face 1, pink |
+| X (top) | Face 2, yellow |
+| A (right) | Face 3, blue |
+| B (bottom) | Rest pose |
+| Start | Following on and off |
+| Select | Sleep |
+| Left stick | Turns and nods the head while following is off |
+
+Coloured stickers on Y, X and A make the buttons match the faces on the page.
+
+The letters are where 8BitDo prints them. Linux names buttons by position (`BTN_WEST`, `BTN_NORTH`, `BTN_EAST`, `BTN_SOUTH`), and controllers do not agree on which is which. To see what yours sends:
+
+```
+sudo systemctl stop marobo-bridge
+python3 ~/marobo/pi/gamepad.py        # press each button, it prints the name
+sudo systemctl start marobo-bridge
+```
+
+Then put the names into `"buttons"` in `~/marobo/data/head.json` and restart the bridge. The file is written the first time a face or a setting is saved. Example:
+
+```
+"buttons": {"BTN_WEST": "face1", "BTN_NORTH": "face2", "BTN_EAST": "face3",
+            "BTN_SOUTH": "rest", "BTN_START": "follow", "BTN_SELECT": "relax"}
+```
+
+Bluetooth and 2.4 GHz Wi-Fi share one radio on the Pi. If the controller lags, put the Pi on the 5 GHz network.
+
+### When something does not work
+
+| What you see | Look at |
+|---|---|
+| Status line: "The Uno finds no servo driver" | The four wires between Uno and driver board, `firmware/WIRING-mission-5.md` section 4 |
+| The page moves its knobs, the servos do nothing, no error | The servo supply. The Uno cannot tell whether the servos have power |
+| A servo hums or gets warm | Its limit is too wide, or the head is too heavy for it. Press the moon, then find the limits again |
+| Following is on, the head does not move | `journalctl -u marobo-bridge -f`: "cannot hear the eye" means the service `marobo-eye` is not running |
+| The controller does nothing | The bridge log shows each button press and what it did, or "nothing" for a button without a job |
+
+Try it without the hardware, on the Mac: `firmware/sim/README.md` has a pretend Uno for the bridge. `python3 pi/tests/test_head.py` checks the faces, the following and the button handling without any hardware.
+
+The bridge has no password. Anyone on the home network can open the pages and move the arm and the head. Do not forward port 8080 to the internet.
 
 MIT licence, written from scratch for this project.
