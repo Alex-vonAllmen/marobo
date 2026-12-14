@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>MaRobo finds you</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--yellow:#FEC600;--pink:#F5547C;--ink:#1a1a1a;--snow:#F6F4EE;--grey:#59605c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font:600 16px system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+svg{display:block}
+.line{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+
+/* the camera picture, as big as fits above the cards */
+#pic{position:fixed;left:50%;top:calc((100vh - 186px)/2);transform:translate(-50%,-50%);
+  width:min(100vw,calc((100vh - 186px)*__W__/__H__));aspect-ratio:__W__/__H__}
+#eye{width:100%;height:100%;display:block}
+.box{position:absolute;border:4px solid rgba(255,255,255,.75);border-radius:14px;
+  transition:left .12s linear,top .12s linear,width .12s linear,height .12s linear;pointer-events:none}
+.box.main{border:7px solid var(--pink);border-radius:20px;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.pt{position:absolute;width:max(13%,14px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:var(--yellow);border:2px solid var(--ink);display:none}
+body.pattern .pt{display:block}
+.box[hidden],.pt[hidden]{display:none!important}
+
+/* does he see a face? */
+#seen{position:fixed;left:24px;top:24px;width:120px;height:120px;border-radius:50%;
+  display:grid;place-items:center;background:var(--grey);color:var(--snow);border:6px solid var(--ink);
+  box-shadow:0 4px 0 rgba(0,0,0,.45);transition:background .2s,transform .2s}
+#seen svg{width:84px;height:84px}
+#seen .open{display:none}
+body.found #seen{background:var(--yellow);color:var(--ink)}
+body.found #seen .open{display:block}
+body.found #seen .shut{display:none}
+body.off #seen{opacity:.35}
+#ring{position:fixed;left:8px;top:8px;width:152px;height:152px;transform:rotate(-90deg);pointer-events:none}
+#ring circle{fill:none;stroke:var(--pink);stroke-width:10;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440}
+
+/* get ready: three dots that go out one by one */
+#ready{position:fixed;left:50%;top:28px;transform:translateX(-50%);display:none;gap:22px}
+body.ready #ready{display:flex}
+#ready i{width:54px;height:54px;border-radius:50%;background:var(--yellow);border:6px solid var(--ink);transition:opacity .25s,transform .25s}
+#ready i.gone{opacity:.15;transform:scale(.6)}
+
+/* the result of one try, big, for two seconds */
+#result{position:fixed;left:50%;top:calc((100vh - 186px)/2);width:300px;height:300px;margin:-150px 0 0 -150px;
+  border-radius:50%;display:none;place-items:center;border:10px solid var(--ink);animation:pop .45s ease-out}
+#result svg{width:210px;height:210px}
+#result.found{display:grid;background:var(--yellow);color:var(--ink)}
+#result.lost{display:grid;background:var(--pink);color:var(--ink)}
+#result.found .shut,#result.lost .open{display:none}
+@keyframes pop{from{transform:scale(.2);opacity:0}70%{transform:scale(1.1)}to{transform:scale(1);opacity:1}}
+
+/* the cards: one per trick, with her tally */
+#cards{position:fixed;left:0;right:0;bottom:0;height:186px;display:flex;justify-content:center;gap:10px;
+  padding:8px 88px 12px}
+.card{flex:1 1 0;max-width:230px;min-width:0;display:grid;grid-template-rows:62px 1fr;justify-items:center;gap:6px;
+  padding:8px 10px;border-radius:18px;border:5px solid var(--ink);background:var(--snow);color:var(--ink);
+  box-shadow:0 4px 0 rgba(0,0,0,.45);cursor:pointer;font:inherit;transition:transform .15s}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.card .icon{width:62px;height:62px}
+.card.on{border-color:var(--pink);transform:translateY(-10px)}
+body.busy .card:not(.on){opacity:.4;pointer-events:none}
+.rows{display:grid;gap:6px;width:100%;min-width:0}
+.row{display:flex;align-items:center;gap:6px;height:30px;overflow:hidden}
+.row .mini{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.row .mini svg{width:22px;height:22px}
+.row.found .mini{background:var(--yellow)}
+.row.lost .mini{background:var(--pink)}
+.row .marks{flex:none;height:28px}
+.marks path{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}
+.marks path.new{animation:draw .5s ease-out}
+@keyframes draw{from{stroke-dasharray:40;stroke-dashoffset:40}to{stroke-dasharray:40;stroke-dashoffset:0}}
+
+/* small round buttons at the sides */
+.side{position:fixed;bottom:16px;display:flex;flex-direction:column;gap:10px}
+.side.left{left:16px}.side.right{right:16px}
+.round{width:56px;height:56px;border-radius:50%;border:4px solid var(--ink);background:var(--snow);color:var(--ink);
+  display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.45);cursor:pointer;padding:0;position:relative;overflow:hidden}
+.round svg{width:34px;height:34px;position:relative}
+.round:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+body.pattern #pattern{background:var(--yellow)}
+#clear::before{content:"";position:absolute;inset:0;background:var(--pink);transform:translateY(100%)}
+#clear.holding::before{transform:translateY(0);transition:transform 1.5s linear}
+#zoom{background:var(--yellow)}
+
+#debug{position:fixed;right:12px;top:12px;color:var(--snow);font:500 13px ui-monospace,monospace;
+  background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px;display:none;white-space:pre}
+body.debug #debug{display:block}
+</style></head>
+<body class="off">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-open" viewBox="0 0 64 64"><path class="line" d="M6 32c8-13 17-19 26-19s18 6 26 19c-8 13-17 19-26 19S14 45 6 32z"/><circle cx="32" cy="32" r="9" fill="currentColor"/></symbol>
+  <symbol id="i-shut" viewBox="0 0 64 64"><path class="line" d="M6 28c8 11 17 16 26 16s18-5 26-16M14 40l-5 8M26 45l-2 9M38 45l2 9M50 40l5 8"/></symbol>
+  <symbol id="i-hat" viewBox="0 0 64 64"><path class="line" d="M6 44h52M14 44V30c0-10 8-18 18-18s18 8 18 18v14M14 34h36"/></symbol>
+  <symbol id="i-hands" viewBox="0 0 64 64"><path class="line" d="M10 50V26l5-10 5 10v-12l5-4 4 6v34zM54 50V26l-5-10-5 10V14l-5-4-4 6v34z"/></symbol>
+  <symbol id="i-side" viewBox="0 0 64 64"><path class="line" d="M38 10c-14-2-26 8-26 21 0 8 4 14 10 18v7h18v-8h6c2 0 3-1 3-3v-7l5-2-5-9c0-8-4-15-11-17z"/><circle cx="34" cy="26" r="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-dark" viewBox="0 0 64 64"><path class="line" d="M44 40A20 20 0 0 1 24 12a22 22 0 1 0 28 28 20 20 0 0 1-8 0z"/><path class="line" d="M46 10v8M42 14h8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 64 64"><path class="line" d="M32 8l7 16 17 2-13 12 4 17-15-9-15 9 4-17L8 26l17-2z"/></symbol>
+</defs></svg>
+
+<div id="pic"><img id="eye" src="/stream.mjpg" alt="What MaRobo's eye sees" draggable="false"><div id="boxes"></div></div>
+
+<svg id="ring" viewBox="0 0 152 152" aria-hidden="true"><circle cx="76" cy="76" r="70"/></svg>
+<div id="seen" role="img" aria-label="Does MaRobo see a face?">
+  <svg class="open"><use href="#i-open"/></svg><svg class="shut"><use href="#i-shut"/></svg>
+</div>
+<div id="ready" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="result" aria-hidden="true"><svg class="open"><use href="#i-open"/></svg><svg class="shut"><use href="#i-shut"/></svg></div>
+
+<div id="cards"></div>
+
+<div class="side left">
+  <a class="round" id="zoom" href="/" aria-label="Back to the eye with zoom">
+    <svg viewBox="0 0 64 64" class="line"><circle cx="27" cy="27" r="17"/><path d="M40 40l16 16M27 20v14M20 27h14"/></svg></a>
+  <button class="round" id="pattern" aria-label="Show the points he looks for">
+    <svg viewBox="0 0 64 64"><circle cx="20" cy="22" r="6"/><circle cx="44" cy="22" r="6"/><circle cx="32" cy="36" r="6"/><circle cx="22" cy="50" r="6"/><circle cx="42" cy="50" r="6"/></svg></button>
+</div>
+<div class="side right">
+  <button class="round" id="undo" aria-label="Take the last tally mark back">
+    <svg viewBox="0 0 64 64" class="line"><path d="M22 14L8 28l14 14M8 28h30a16 16 0 0 1 0 32H26"/></svg></button>
+  <button class="round" id="clear" aria-label="Hold to wipe the whole tally">
+    <svg viewBox="0 0 64 64" class="line"><path d="M12 18h40M24 18v-8h16v8M18 18l3 38h22l3-38M27 28v18M37 28v18"/></svg></button>
+</div>
+<div id="debug"></div>
+
+<script>
+// Hide and seek with MaRobo's eye. No text on purpose: she cannot read yet.
+//   yellow open eye   he sees a face (a pink box is around it)
+//   grey shut eye     he does not
+// One try: tap a card (hat, hands, sideways, dark, own idea). Three dots count
+// down while she gets ready, then the pink ring runs for six seconds. Did he
+// see her for most of that time? The answer lands on the card as a tally mark:
+// top row found, bottom row lost. The tally lives in this browser only.
+const TRICKS = ['hat', 'hands', 'side', 'dark', 'star'];
+const READY_S = 3, TRY_S = 6, LOST_SHARE = 0.5, KEY = 'marobo-find-tally-v1';
+const $ = id => document.getElementById(id);
+const body = document.body, boxes = $('boxes'), ringCircle = document.querySelector('#ring circle');
+const RING = 440;
+
+// ---- tally
+let tally = {marks: []};                       // marks: [[trick, 'found'|'lost'], ...] in order
+try { tally = JSON.parse(localStorage.getItem(KEY)) || tally; } catch (e) {}
+if (!Array.isArray(tally.marks)) tally = {marks: []};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(tally)); } catch (e) {} };
+
+function strokes(n, fresh) {                   // tally marks in fives, the fifth across
+  const shown = Math.min(n, 15);
+  let d = '', x = 3;
+  for (let i = 1; i <= shown; i++) {
+    const last = i === shown && fresh ? ' class="new"' : '';
+    if (i % 5 === 0) { d += `<path${last} d="M${x - 30} 25L${x - 2} 5"/>`; x += 8; }
+    else { d += `<path${last} d="M${x} 4v22"/>`; x += 7; }
+  }
+  const w = Math.max(x, 8);
+  return `<svg class="marks" viewBox="0 0 ${w} 30" width="${Math.round(w * 28 / 30)}" height="28">${d}</svg>`;
+}
+function drawCards(fresh) {
+  for (const t of TRICKS) {
+    for (const what of ['found', 'lost']) {
+      const n = tally.marks.filter(m => m[0] === t && m[1] === what).length;
+      const isNew = fresh && fresh[0] === t && fresh[1] === what;
+      const row = document.querySelector(`#card-${t} .row.${what}`);
+      row.querySelector('.marks').outerHTML = strokes(n, isNew);
+      row.setAttribute('aria-label', what + ': ' + n);
+    }
+  }
+}
+$('cards').innerHTML = TRICKS.map(t => `
+  <button class="card" id="card-${t}" data-trick="${t}" aria-label="Try: ${t}">
+    <svg class="icon"><use href="#i-${t}"/></svg>
+    <span class="rows">
+      <span class="row found"><span class="mini"><svg><use href="#i-open"/></svg></span><svg class="marks"></svg></span>
+      <span class="row lost"><span class="mini"><svg><use href="#i-shut"/></svg></span><svg class="marks"></svg></span>
+    </span>
+  </button>`).join('');
+drawCards();
+
+// ---- faces from the Pi
+let found = false, live = false, lastEvent = 0, info = {};
+function draw(ev) {
+  const faces = ev.faces || [];
+  while (boxes.children.length < faces.length) {
+    const b = document.createElement('div'); b.className = 'box';
+    for (let i = 0; i < 5; i++) { const p = document.createElement('i'); p.className = 'pt'; b.appendChild(p); }
+    boxes.appendChild(b);
+  }
+  [...boxes.children].forEach((b, i) => {
+    const f = faces[i];
+    b.hidden = !f;
+    if (!f) return;
+    b.classList.toggle('main', i === 0);
+    Object.assign(b.style, {left: f.x * 100 + '%', top: f.y * 100 + '%', width: f.w * 100 + '%', height: f.h * 100 + '%'});
+    [...b.children].forEach((p, k) => {
+      p.hidden = !f.points;
+      if (f.points) { p.style.left = (f.points[k][0] - f.x) / f.w * 100 + '%'; p.style.top = (f.points[k][1] - f.y) / f.h * 100 + '%'; }
+    });
+  });
+  found = !!ev.found;
+  body.classList.toggle('found', found);
+  info = ev;
+}
+function listen() {
+  const es = new EventSource('/faces');
+  es.onmessage = e => {
+    const ev = JSON.parse(e.data);
+    live = !!ev.detector; lastEvent = performance.now();
+    body.classList.toggle('off', !live);
+    draw(ev);
+  };
+  es.onerror = () => { live = false; body.classList.add('off'); body.classList.remove('found'); found = false; draw({}); };
+}
+listen();
+
+// ---- one try
+let round = null;
+function endRound() {
+  if (!round) return;
+  clearInterval(round.timer);
+  document.querySelector('.card.on')?.classList.remove('on');
+  body.classList.remove('busy', 'ready');
+  ringCircle.style.strokeDashoffset = RING;
+  round = null;
+}
+function startRound(trick) {
+  if (round) { if (round.trick === trick && round.phase === 'ready') endRound(); return; }
+  if (!live) return;
+  round = {trick, phase: 'ready', t0: performance.now(), seen: 0, total: 0, last: 0};
+  $('card-' + trick).classList.add('on');
+  body.classList.add('busy', 'ready');
+  const lamps = [...$('ready').children];
+  lamps.forEach(l => l.classList.remove('gone'));
+  round.timer = setInterval(() => {
+    const now = performance.now(), t = (now - round.t0) / 1000;
+    if (!live) return endRound();
+    if (round.phase === 'ready') {
+      lamps.forEach((l, i) => l.classList.toggle('gone', t >= i + 1));
+      if (t >= READY_S) { round.phase = 'try'; round.t0 = now; round.last = now; body.classList.remove('ready'); }
+      return;
+    }
+    round.total += now - round.last;
+    if (found) round.seen += now - round.last;
+    round.last = now;
+    ringCircle.style.strokeDashoffset = RING * (1 - Math.min(1, t / TRY_S));
+    if (t >= TRY_S) {
+      const what = 1 - round.seen / round.total >= LOST_SHARE ? 'lost' : 'found';
+      const mark = [round.trick, what];
+      endRound();
+      tally.marks.push(mark); save(); drawCards(mark);
+      const r = $('result'); r.className = what;
+      setTimeout(() => { r.className = ''; }, 2000);
+    }
+  }, 50);
+}
+$('cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) startRound(c.dataset.trick); });
+
+// ---- small buttons
+function setPattern(on) { body.classList.toggle('pattern', on); try { localStorage.setItem(KEY + '-pattern', on ? '1' : ''); } catch (e) {} }
+try { setPattern(localStorage.getItem(KEY + '-pattern') === '1'); } catch (e) {}
+$('pattern').onclick = () => setPattern(!body.classList.contains('pattern'));
+function undo() { if (!round && tally.marks.length) { tally.marks.pop(); save(); drawCards(); } }
+$('undo').onclick = undo;
+let holdTimer = 0;
+const clear = $('clear');
+const holdEnd = () => { clearTimeout(holdTimer); clear.classList.remove('holding'); };
+clear.addEventListener('pointerdown', () => {
+  clear.classList.add('holding');
+  holdTimer = setTimeout(() => { holdEnd(); if (!round) { tally = {marks: []}; save(); drawCards(); } }, 1500);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(n => clear.addEventListener(n, holdEnd));
+
+addEventListener('keydown', e => {
+  if (e.key === 'Backspace') undo();
+  if (e.key === 'p') setPattern(!body.classList.contains('pattern'));
+  if (e.key === 'd') body.classList.toggle('debug');
+  if (e.key === 'Escape') endRound();
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= TRICKS.length) startRound(TRICKS[n - 1]);
+});
+setInterval(() => {
+  if (live && performance.now() - lastEvent > 3000) { live = false; body.classList.add('off'); }
+  const f = (info.faces || [])[0];
+  $('debug').textContent = live
+    ? `${info.detector}  ${info.ms} ms  ${info.fps} /s\nfaces ${(info.faces || []).length}${f ? '  score ' + f.score : ''}`
+    : 'no face detection';
+}, 500);
+// If the Pi restarts, pick the picture up again by itself.
+$('eye').addEventListener('error', () => setTimeout(() => { $('eye').src = '/stream.mjpg?' + Date.now(); }, 2000));
+</script>
+</body></html>

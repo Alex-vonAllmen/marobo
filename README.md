@@ -15,14 +15,14 @@ Website: `https://marobo.vonallmen.co` (not live yet).
 | `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script, and for mission 2 the arm assembly drawing and the wiring sheets (PDF) |
 | `site/photos/` | Build photos, one folder per date, prepared with `tools/prep_photos.py` |
 | `site/blocks.html` | MaRobo's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) |
-| `pi/` | Bridge for the Raspberry Pi: serves the site and passes the block editor's commands to the Uno. `pi/README.md` has the install steps |
+| `pi/` | Code for the Raspberry Pi. The bridge serves the site and passes the block editor's commands to the Uno. The eye streams the camera picture and finds faces in it (missions 3 and 4). `pi/README.md` has the install steps |
 | `site/assets/` | Stylesheet, fonts (served from the site), the script that shows the latest log entries on the home page |
 | `tools/prep_photos.py` | Resizes photos and removes all metadata, including location |
 | `deploy/` | Notes for hosting on the server |
 | `firmware/` | Arduino code. `firmware/README.md` has wiring, flashing and the command list |
 | `deploy/deploy.yml` | GitHub Actions workflow that copies `site/` to the server. Manual trigger only. Moves to `.github/workflows/` once the server is ready |
 
-The Arduino sketch for mission 2 is in `firmware/marobo-uno/`. The Pi code follows from mission 3.
+The Arduino sketch for mission 2 is in `firmware/marobo-uno/`.
 
 ## View the site locally
 
@@ -47,6 +47,7 @@ The site makes no requests to other servers.
 - The remixes used are by JaZzMaN251, ZDC, dmdiego, Guenter, Fendermann and rene1960, listed with links and licences on the site's design changes page.
 - [WALL-E-DORA](https://mneuhaus.github.io/wall-e-dora) by mneuhaus is a more advanced build in the same lineage, and the source of the rear battery flap and front power button ideas.
 - [Blockly](https://github.com/google/blockly) by Google, Apache License 2.0, in `site/assets/vendor/blockly/`.
+- [OpenCV](https://opencv.org) (Apache License 2.0) finds the faces. The face detection model YuNet is by Shiqi Yu and others, MIT licence, in `pi/models/` with its licence file.
 - Font: Geist by Vercel, SIL Open Font License 1.1. Look based on the Grounded Precision design system, with Sunflower Yellow and Hot Pink from the build.
 
 ## Licence
