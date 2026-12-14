@@ -7,7 +7,7 @@ The Caddy config and the compose file belong to the Atrekos release bundle and a
 | Site | Domain | Web root | Upload user | Caddy file | State |
 |---|---|---|---|---|---|
 | MaRobo | `marobo.vonallmen.co` | `/srv/sites/marobo` | `marobo-deploy` | `marobo.caddy` | Live. Called `oscar` until 10 Dec 2026; `oscar.vonallmen.co` forwards here (`oscar-redirect.caddy`) |
-| Personal website | `www.vonallmen.co`, `vonallmen.co` forwards to it | `/srv/sites/www` | `www-deploy` | `www.caddy.disabled` | Prepared, not live |
+| Personal website | `www.vonallmen.co`, `vonallmen.co` forwards to it | `/srv/sites/www` | `www-deploy` | `www.caddy` | Live. Its contact form posts to a service of its own, outside `/srv/sites` (see "www.vonallmen.co" below) |
 
 ## Layout on the server
 
@@ -17,7 +17,7 @@ The Caddy config and the compose file belong to the Atrekos release bundle and a
 │   ├── _static.caddy        shared settings: files, compression, security and cache headers
 │   ├── marobo.caddy
 │   ├── oscar-redirect.caddy old address, forwards to marobo.vonallmen.co
-│   └── www.caddy.disabled   ignored until renamed to www.caddy
+│   └── www.caddy            personal website, with one route to its contact form service
 ├── marobo/                  marobo-deploy, 755. Uploaded by GitHub Actions
 └── www/                     www-deploy, 755
 ```
@@ -55,7 +55,7 @@ Copy this folder's files to the server, then as root:
 
 ```
 sudo ./add-site.sh marobo "$(cat marobo_deploy.pub)"
-sudo install -m 644 -o root -g root _static.caddy marobo.caddy www.caddy.disabled /srv/sites/caddy/
+sudo install -m 644 -o root -g root _static.caddy marobo.caddy /srv/sites/caddy/
 ```
 
 `marobo_deploy.pub` is the public half of the deploy key made on the Mac:
@@ -118,20 +118,26 @@ gh secret set DEPLOY_KEY < ~/.ssh/marobo_deploy
 
 After the first deploy into `/srv/sites/marobo` has run, remove the old user and folder: `sudo deluser --remove-home oscar-deploy` and `sudo rm -r /srv/sites/oscar`. On the Mac, `~/.ssh/oscar_deploy` can go too.
 
-## Launch www.vonallmen.co
+## www.vonallmen.co
+
+Live. The site's files come from the personal-website repository, uploaded by its own workflow as `www-deploy`. This is how it was set up, and how to set it up again:
 
 1. On the server: `sudo ./add-site.sh www "$(cat www_deploy.pub)"`.
 2. Deploy the site once into `/srv/sites/www`, with the same workflow as MaRobo and its own secrets.
-3. `sudo mv /srv/sites/caddy/www.caddy.disabled /srv/sites/caddy/www.caddy`, then Step 4.
+3. `sudo install -m 644 -o root -g root www.caddy /srv/sites/caddy/`, then Step 4.
 4. Cloudflare, zone `vonallmen.co`: proxied `A` and `AAAA` records for `www` and for the bare domain `vonallmen.co`, pointing at the server. The records for the bare domain do not affect email (iCloud MX and DKIM records stay as they are).
 5. Open both addresses. The bare domain should forward to `https://www.vonallmen.co`.
 
 Do step 4 last. Proxied records without a matching Caddy site show a Cloudflare error page.
 
-The site file also sends one request, `POST /api/contact`, to the contact form service. That service is a container of its own and is not installed by anything here: the steps are in `contact/README.md` of the personal-website repository. Until it runs, that one path answers 502 and the rest of the site is unaffected.
+**The contact form.** `www.caddy` sends one request, `POST /api/contact`, to the contact form service. That service is not a static site and nothing here installs it: it is a container of its own in `/srv/contact`, a compose project called `vonallmen-contact` that is attached to the Atrekos network `atrekos_web` so Caddy can reach it. Its code and the steps are in `contact/` of the personal-website repository. If it does not run, that one path answers 502 and the rest of the site is unaffected. Stop it before the whole Atrekos stack is ever taken down with `docker compose down`, because Docker will not remove a network that is in use.
+
+Keep the site blocks in `www.caddy` here and in `contact/www.caddy` of the personal-website repository the same.
 
 The shared security policy allows nothing from other servers. If the personal site needs something else, give `www.caddy` its own `header` lines instead of changing `_static.caddy`, which MaRobo uses too.
 
 ## Cloudflare zone vonallmen.co, settings as of 24 Nov 2026
 
 SSL mode Full (strict), minimum TLS 1.2, email obfuscation off, Always Use HTTPS off (Caddy redirects to HTTPS itself). Records for these sites are proxied, so the server's address stays hidden behind Cloudflare, as it is for atrekos.com.
+
+Since 14 Dec 2026 the zone also holds four DNS-only records under `notify.vonallmen.co` (SPF, DKIM, MX, DMARC). They belong to the sender of the contact form's mail. Deleting one stops that mail.
