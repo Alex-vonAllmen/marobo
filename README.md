@@ -12,7 +12,7 @@ Website: `https://marobo.vonallmen.co` (not live yet).
 |---|---|
 | `site/` | The website. Hand-written HTML pages, one stylesheet, no build step |
 | `site/log.html` | Build log. New entries go at the top, from the template in the comment |
-| `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script, the arm assembly drawing for mission 2, and the wiring sheets for missions 2 and 5 (PDF) |
+| `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script, assembly drawings for the arm (mission 2), the camera eye (mission 3) and the head and neck on the desk stand (missions 3 to 5), and the wiring sheets for missions 2 and 5 (PDF) |
 | `site/photos/` | Build photos, one folder per date, prepared with `tools/prep_photos.py` |
 | `site/blocks.html` | MaRobo's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) or through the Pi |
 | `site/head.html` | MaRobo's head: she moves it, keeps three faces and plays them (mission 5). Works when the Pi serves it |
