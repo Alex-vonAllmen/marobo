@@ -1,6 +1,6 @@
 # MaRobo on the Raspberry Pi
 
-`bridge.py` runs on the Pi. It serves the website, block editor and head page included, and passes their commands to the Arduino Uno on the Pi's USB port. The pages then work from any computer, tablet or phone on the home network, in any browser. Web Serial is not needed. Since mission 5 the bridge also keeps her faces, makes the head follow a face and reads the game controller (`head.py`, `gamepad.py`).
+`bridge.py` runs on the Pi. It serves the website, block editor and head page included, and passes their commands to the Arduino Uno on the Pi's USB port. The pages then work from any computer, tablet or phone on the home network, in any browser. Web Serial is not needed. Since mission 5 the bridge also keeps her faces, makes the head follow a face and reads the game controller (`head.py`, `gamepad.py`). Since mission 6 it plays and records her sounds (`sound.py`) and lets her talk with MaRobo (`voice.py`).
 
 ```
 browser  --WebSocket /ws-->  bridge.py on the Pi  --USB serial 115200-->  Uno
@@ -41,7 +41,7 @@ ssh -t marobo 'cd ~/marobo/pi && chmod +x install.sh && ./install.sh'
 
 The script installs `python3-aiohttp`, `python3-serial` and `python3-evdev` with apt, adds your user to the groups `dialout` (serial port) and `input` (game controller), and sets up the service `marobo-bridge`, which starts at boot.
 
-Then plug the Uno into the Pi and open <http://marobo.local:8080/blocks.html> or <http://marobo.local:8080/head.html>.
+Then plug the Uno into the Pi and open <http://marobo.local:8080/blocks.html>, <http://marobo.local:8080/head.html> or <http://marobo.local:8080/voice.html>.
 
 ## Update after changes
 
@@ -226,9 +226,11 @@ After that it connects by itself when it is switched on. The bridge finds it wit
 | Y (left) | Face 1, pink |
 | X (top) | Face 2, yellow |
 | A (right) | Face 3, blue |
-| B (bottom) | Rest pose |
+| B (bottom) | Rest pose. Also ends sounds and talking |
 | Start | Following on and off |
 | Select | Sleep |
+| L (upper left shoulder) | Hold it and speak |
+| Cross: up, right, down, left | Her sounds 1 to 4 |
 | Left stick | Turns and nods the head while following is off |
 
 Coloured stickers on Y, X and A make the buttons match the faces on the page.
@@ -245,8 +247,11 @@ Then put the names into `"buttons"` in `~/marobo/data/head.json` and restart the
 
 ```
 "buttons": {"BTN_WEST": "face1", "BTN_NORTH": "face2", "BTN_EAST": "face3",
-            "BTN_SOUTH": "rest", "BTN_START": "follow", "BTN_SELECT": "relax"}
+            "BTN_SOUTH": "rest", "BTN_START": "follow", "BTN_SELECT": "relax",
+            "BTN_TL": "talk", "PAD_UP": "sound1"}
 ```
+
+A button that is not in the file keeps its job from the table. `"nothing"` takes a job away. The jobs are `face1` to `face3`, `rest`, `follow`, `relax`, `talk`, `sound1` to `sound6`.
 
 Bluetooth and 2.4 GHz Wi-Fi share one radio on the Pi. If the controller lags, put the Pi on the 5 GHz network.
 
@@ -262,6 +267,59 @@ Bluetooth and 2.4 GHz Wi-Fi share one radio on the Pi. If the controller lags, p
 
 Try it without the hardware, on the Mac: `firmware/sim/README.md` has a pretend Uno for the bridge. `python3 pi/tests/test_head.py` checks the faces, the following and the button handling without any hardware.
 
-The bridge has no password. Anyone on the home network can open the pages and move the arm and the head. Do not forward port 8080 to the internet.
+## MaRobo's voice (missions 6 and 13)
+
+Tried with real speech recognition, a real language model and the real German voice on another computer. Not tried on the Pi: the amplifier, the speaker, the USB microphone, and a child's voice.
+
+### Set up
+
+1. Wire the amplifier with the power off: VIN to pin 4, GND to pin 6, BCLK to pin 12, LRC to pin 35, DIN to pin 40. The speaker goes to + and -. The microphone goes into a USB socket.
+2. From the Mac, in the repo folder:
+
+```
+scp -r pi site marobo:~/marobo/
+ssh -t marobo 'cd ~/marobo/pi && ./install.sh && ./install-voice.sh'
+ssh -t marobo 'sudo reboot'
+```
+
+`install-voice.sh` switches the amplifier on in `/boot/firmware/config.txt`, installs [Piper](https://github.com/OHF-Voice/piper1-gpl) into a folder of its own and downloads the German voice "thorsten". After the restart, `ssh marobo 'python3 ~/marobo/pi/sound.py'` shows the speaker and the microphone it found.
+
+3. For talking, set up the brain on the Mac mini: `brain/README.md`. Her six sounds work without it.
+
+### The voice page
+
+<http://marobo.local:8080/voice.html>. No text she has to read.
+
+| Part of the page | What it does |
+|---|---|
+| Big yellow button | Hold it and speak. Pink with an ear: he listens. Three dots: he thinks. Green: he speaks |
+| Six coloured squares | Tap: MaRobo plays her sound. Dashed: nothing recorded yet |
+| Red dot | Hold it and make a sound. Let go, and he plays it back. Silence at both ends is cut off. A slip of the finger does not wipe the old sound |
+| Small picture button | Another picture for the sound |
+| Name field | You type it. The language model uses the name: "Mach die Hupe!" |
+| "For adults" at the bottom | Volume, what is missing, and a line to ask him in writing |
+
+The recording runs through MaRobo's own microphone. A browser would give a page the computer's microphone only over HTTPS.
+
+Her sounds are kept in `~/marobo/data/sounds`. What she says to him is never written to the card.
+
+### How he sounds
+
+`~/marobo/data/voice.json`, for example `{"pitch": 1.3, "slow": 1.1}`, then restart the bridge. Pitch 1.0 is the voice as recorded, 1.18 is the default, higher is more like a small robot.
+
+### When something does not work
+
+| What you see | Look at |
+|---|---|
+| "No speaker found" | `aplay -l` on the Pi has to list MAX98357A. If not: restart after `install-voice.sh`, then the three signal wires |
+| "No microphone found" | The mute switch, then `arecord -l` |
+| He says "Mein Gehirn ist gerade nicht da" | The voice page, "For adults", says why |
+| He always hears nothing | Speak closer. Record a sound on the page to hear how loud the microphone is |
+
+Try it without the hardware: `python3 pi/tests/test_voice.py`.
+
+## Network
+
+The bridge has no password. Anyone on the home network can open the pages, move the arm and the head and use the microphone while a button on the page is held. Websites from elsewhere that are open in a browser at home cannot: the bridge accepts only its own pages. Do not forward port 8080 to the internet.
 
 MIT licence, written from scratch for this project.

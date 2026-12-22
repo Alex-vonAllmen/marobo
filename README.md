@@ -16,7 +16,9 @@ Website: `https://marobo.vonallmen.co` (not live yet).
 | `site/photos/` | Build photos, one folder per date, prepared with `tools/prep_photos.py` |
 | `site/blocks.html` | MaRobo's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) or through the Pi |
 | `site/head.html` | MaRobo's head: she moves it, keeps three faces and plays them (mission 5). Works when the Pi serves it |
-| `pi/` | Code for the Raspberry Pi. The bridge serves the site, passes the pages' commands to the Uno, keeps her faces, makes the head follow a face and reads the game controller (missions 2 and 5). The eye streams the camera picture and finds faces in it (missions 3 and 4). `pi/README.md` has the install steps |
+| `site/voice.html` | MaRobo's voice: her six sounds and the talk button (missions 6 and 13). Works when the Pi serves it |
+| `brain/` | Code for the Mac mini at home: speech to text and the language model, both local. `brain/README.md` has the install steps |
+| `pi/` | Code for the Raspberry Pi. The bridge serves the site, passes the pages' commands to the Uno, keeps her faces and sounds, makes the head follow a face, reads the game controller and lets her talk with MaRobo (missions 2, 5, 6 and 13). The eye streams the camera picture and finds faces in it (missions 3 and 4). `pi/README.md` has the install steps |
 | `site/assets/` | Stylesheet, fonts (served from the site), the script that shows the latest log entries on the home page |
 | `tools/prep_photos.py` | Resizes photos and removes all metadata, including location |
 | `deploy/` | Notes for hosting on the server |
