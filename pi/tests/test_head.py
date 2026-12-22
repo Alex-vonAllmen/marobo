@@ -145,6 +145,19 @@ class HeadChecks(unittest.IsolatedAsyncioTestCase):
         again = head.Head(self.bridge, self.folder, '', use_gamepad=False)
         self.assertIsNone(again.faces[0]['pose'])
 
+    async def test_a_controller_that_dies_lets_go(self):
+        did = []
+        self.head.add_button('talk', lambda: did.append('down'), lambda: did.append('up'))
+        self.head.button(['BTN_TL'])
+        self.head.controller_changed(None)
+        self.head.button_up(['BTN_TL'])
+        self.assertEqual(did, ['down', 'up'])
+
+    async def test_an_old_file_gets_the_new_buttons(self):
+        self.head.apply_settings({'buttons': {'BTN_WEST': 'face3', 'BTN_TL': 'nothing'}})
+        self.assertEqual(self.head.settings['buttons']['BTN_WEST'], 'face3')
+        self.assertEqual(self.head.settings['buttons']['PAD_UP'], 'sound1')
+
 
 @unittest.skipIf(gamepad.evdev is None, 'python-evdev is not installed')
 class GamepadChecks(unittest.TestCase):
@@ -168,11 +181,41 @@ class GamepadChecks(unittest.TestCase):
                 yield event(ecodes.EV_ABS, ecodes.ABS_Y, -32768)
                 seen.append(pad.stick)
                 yield event(ecodes.EV_ABS, ecodes.ABS_X, 140)  # nearly in the middle
-                yield event(ecodes.EV_ABS, ecodes.ABS_RX, 255) # the right stick is not used
+                yield event(ecodes.EV_ABS, ecodes.ABS_RX, 255) # the right stick is the other one
                 seen.append(pad.stick)
+                seen.append(pad.stick2)
 
         pad.read(Pad())
-        self.assertEqual(seen, [['BTN_WEST', 'BTN_Y'], (1.0, 0.0), (1.0, -1.0), (0.0, -1.0)])
+        self.assertEqual(seen, [['BTN_WEST', 'BTN_Y'], (1.0, 0.0), (1.0, -1.0), (0.0, -1.0), (1.0, 0.0)])
+
+    def test_the_cross_the_triggers_and_letting_go(self):
+        from evdev import ecodes
+        seen = []
+        pad = gamepad.Gamepad(lambda names: seen.append(names[0]), on_release=lambda names: seen.append('-' + names[0]))
+        event = lambda kind, code, value: types.SimpleNamespace(type=kind, code=code, value=value)
+        span = lambda lo, hi: types.SimpleNamespace(min=lo, max=hi)
+
+        class Pad:
+            def capabilities(self):
+                return {ecodes.EV_KEY: [ecodes.BTN_TL],
+                        ecodes.EV_ABS: [(ecodes.ABS_HAT0X, span(-1, 1)), (ecodes.ABS_HAT0Y, span(-1, 1)),
+                                        (ecodes.ABS_RX, span(-32768, 32767)), (ecodes.ABS_Z, span(0, 255))]}
+
+            def read_loop(self):
+                yield event(ecodes.EV_KEY, ecodes.BTN_TL, 1)
+                yield event(ecodes.EV_KEY, ecodes.BTN_TL, 2)       # held: Linux repeats it, she did not
+                yield event(ecodes.EV_KEY, ecodes.BTN_TL, 0)
+                yield event(ecodes.EV_ABS, ecodes.ABS_HAT0Y, -1)
+                yield event(ecodes.EV_ABS, ecodes.ABS_HAT0Y, 0)
+                yield event(ecodes.EV_ABS, ecodes.ABS_HAT0X, -1)
+                yield event(ecodes.EV_ABS, ecodes.ABS_HAT0X, 1)    # rolled over without the middle
+                yield event(ecodes.EV_ABS, ecodes.ABS_Z, 90)
+                yield event(ecodes.EV_ABS, ecodes.ABS_Z, 200)
+                yield event(ecodes.EV_ABS, ecodes.ABS_Z, 10)
+
+        pad.read(Pad())
+        self.assertEqual(seen, ['BTN_TL', '-BTN_TL', 'PAD_UP', '-PAD_UP', 'PAD_LEFT', '-PAD_LEFT', 'PAD_RIGHT',
+                                'TRIGGER_L', '-TRIGGER_L'])
 
 
 if __name__ == '__main__':
