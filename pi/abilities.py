@@ -12,7 +12,9 @@ import asyncio
 ICON_WORDS = {'happy': 'froh', 'sad': 'traurig', 'curious': 'neugierig', 'sleepy': 'müde', 'angry': 'wütend',
               'love': 'verliebt', 'silly': 'albern', 'star': 'begeistert',
               'laugh': 'Lachen', 'horn': 'Hupe', 'bell': 'Glocke', 'song': 'Lied', 'animal': 'Tier',
-              'heart': 'Herz', 'bolt': 'Blitz'}
+              'heart': 'Herz', 'bolt': 'Blitz',
+              'dance': 'Tanz', 'wave': 'Winken', 'moon': 'Gute Nacht', 'party': 'Party', 'ghost': 'Gespenst',
+              'rocket': 'Rakete', 'flower': 'Blume', 'music': 'Musik'}
 LOOK_SHARE = 0.75            # how far towards a limit he looks
 ARM_PAUSE = 0.1
 
@@ -98,7 +100,7 @@ class ArmMoves:
             await asyncio.sleep(ARM_PAUSE)
 
 
-def add_abilities(actions, bridge, head, sound, voice, teach=None):
+def add_abilities(actions, bridge, head, sound, voice, teach=None, programs=None):
     moves, arm = HeadMoves(bridge, head), ArmMoves(bridge)
 
     def faces():
@@ -147,6 +149,19 @@ def add_abilities(actions, bridge, head, sound, voice, teach=None):
             ('spielzeug:ansehen', 'schaut an, was das Kind vor das Auge hält, und sagt, welches Spielzeug es ist',
              teach.what_is_this)] if any(t['pictures'] for t in teach.toys) else [])
         voice.facts.append(teach.facts)
+    if programs:
+        programs.moves, programs.arm = moves, arm
+
+        def her_programs():
+            taken = []
+            return [('programm:' + word, 'startet ihr Programm "%s", das sie selbst gebaut hat' % word,
+                     lambda n=n: programs.start(n) and None)
+                    for n, place in enumerate(programs.places, 1) if programs.there(n)
+                    for word in [named(place['name'], place['icon'], taken)]]
+        actions.add_many(her_programs)
+        actions.on_hold.insert(0, programs.stop)
+        for n in range(1, 4):
+            head.add_button('program%d' % n, lambda n=n: programs.start(n))
     actions.add('stopp', 'hält sofort an und hört mit allem auf', lambda: None)   # voice.py does the stopping
 
     actions.on_hold.append(sound.silence)

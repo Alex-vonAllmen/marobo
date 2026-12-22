@@ -19,7 +19,7 @@ ssh -t oscar 'bash ~/rename-to-marobo.sh'
 
 The script removes the old service, moves `~/oscar` to `~/marobo`, sets the host name to `marobo` and reboots. Meanwhile, in `~/.ssh/config` on the Mac, change `Host oscar` to `Host marobo` and `HostName oscar.local` to `HostName marobo.local`. Then install the bridge as below (the folder exists already), and flash the Uno with sketch 0.1.6 (see "Flash the Uno without unplugging it"). The first `ssh marobo` asks to confirm the host key once, because the name is new.
 
-The block editor saves her program in the browser, per address. A program saved at `oscar.local:8080` does not show up at `marobo.local:8080`; rebuild it, it is a few blocks.
+Programs were kept in the browser then, per address. A program saved at `oscar.local:8080` does not show up at `marobo.local:8080`; rebuild it, it is a few blocks.
 
 ## Install
 
@@ -220,8 +220,6 @@ How she makes a face: move the head with the square and the sliders until it loo
 
 Her faces are kept on the Pi in `~/marobo/data/head.json`, with the settings. Copying `pi/` and `site/` again does not touch that folder. To start over, delete the file and restart the bridge.
 
-In the block editor there is a new grey block with a round face. Its menu has the pink, the yellow and the blue face. The block plays that face and waits until the head is there.
-
 ### Following
 
 Following needs the eye service from mission 4 on the same Pi. With following on, the bridge listens to the face positions and turns the head, a little with each picture, until the biggest face is in the middle. No picture goes to the bridge, only positions.
@@ -256,10 +254,11 @@ After that it connects by itself when it is switched on. The bridge finds it wit
 | Y (left) | Face 1, pink |
 | X (top) | Face 2, yellow |
 | A (right) | Face 3, blue |
-| B (bottom) | Rest pose. Also ends sounds and talking |
+| B (bottom) | Rest pose. Also ends programs, sounds and talking |
 | Start | Following on and off |
 | Select | Sleep |
 | L (upper left shoulder) | Hold it and speak |
+| R, L2, R2 | Her programs 1, 2 and 3 |
 | Cross: up, right, down, left | Her sounds 1 to 4 |
 | Left stick | Turns and nods the head while following is off |
 
@@ -281,7 +280,7 @@ Then put the names into `"buttons"` in `~/marobo/data/head.json` and restart the
             "BTN_TL": "talk", "PAD_UP": "sound1"}
 ```
 
-A button that is not in the file keeps its job from the table. `"nothing"` takes a job away. The jobs are `face1` to `face3`, `rest`, `follow`, `relax`, `talk`, `sound1` to `sound6`.
+A button that is not in the file keeps its job from the table. `"nothing"` takes a job away. The jobs are `face1` to `face3`, `rest`, `follow`, `relax`, `talk`, `sound1` to `sound6`, `program1` to `program3`.
 
 Bluetooth and 2.4 GHz Wi-Fi share one radio on the Pi. If the controller lags, put the Pi on the 5 GHz network.
 
@@ -296,6 +295,39 @@ Bluetooth and 2.4 GHz Wi-Fi share one radio on the Pi. If the controller lags, p
 | The controller does nothing | The bridge log shows each button press and what it did, or "nothing" for a button without a job |
 
 Try it without the hardware, on the Mac: `firmware/sim/README.md` has a pretend Uno for the bridge. `python3 pi/tests/test_head.py` checks the faces, the following and the button handling without any hardware.
+
+## Her block programs (missions 2, 5 and 11)
+
+<http://marobo.local:8080/blocks.html>. Opened from the Pi, the page only builds the program. The Pi keeps it and runs it (`programs.py`). A program therefore goes on when the page is closed or the tablet sleeps. It ends with the stop button, with B on the controller, when somebody starts to talk with him, or after ten minutes.
+
+Tried in a browser with a pretend Uno and a pretend camera. Not tried with the real head.
+
+| Part of the page | What it does |
+|---|---|
+| Six coloured squares on the right | Six programs. Tap one to open it. Dashed: still empty. What is on the page is kept by itself |
+| The open square, tapped again | Another picture for it |
+| Name field | You type it. The language model uses it: "Mach den Tassentanz!" |
+| Play and stop | The block that is running lights up |
+
+| Block | Does |
+|---|---|
+| Yellow arm | Arm up, arm down |
+| Grey face, arrows, target | One of her three faces. Look somewhere. Nod or shake the head. Follow a face, or stop |
+| Orange loudspeaker, speech bubble | One of her six sounds. Say a German sentence that you type |
+| Blue hourglass, green arrow | Wait. Repeat |
+| Teal eye with a round top | Each time he sees this: a face, or one of the toys she taught him. The program then stays awake until she stops it |
+| Teal hourglass with eye | Wait until he sees this |
+| Teal eye with two mouths | If he sees it now, the upper blocks. If not, the lower ones |
+
+New toys and sounds appear in the menus when the page is loaded again.
+
+On the controller, R starts program 1, L2 program 2 and R2 program 3. Change that in `head.json` as described below: `program1` to `program3`.
+
+A program that was built before this version and was kept in the browser moves into the first square when the page is opened from the Pi for the first time.
+
+Without the Pi (the Uno on the Mac, or the public website) the page works as before: the arm blocks move the arm, the new blocks only wait a moment.
+
+Checks: `python3 pi/tests/test_programs.py`. The programs are files in `~/marobo/data/programs`.
 
 ## MaRobo's voice (missions 6 and 13)
 

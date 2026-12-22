@@ -67,12 +67,14 @@ DEFAULTS = {
         'buttons': {'BTN_WEST': 'face1', 'BTN_NORTH': 'face2', 'BTN_EAST': 'face3',
                     'BTN_SOUTH': 'rest', 'BTN_START': 'follow', 'BTN_SELECT': 'relax',
                     'PAD_UP': 'sound1', 'PAD_RIGHT': 'sound2', 'PAD_DOWN': 'sound3', 'PAD_LEFT': 'sound4',
-                    'BTN_TL': 'talk'},
+                    'BTN_TL': 'talk', 'BTN_TR': 'program1', 'BTN_TL2': 'program2', 'TRIGGER_L': 'program2',
+                    'BTN_TR2': 'program3', 'TRIGGER_R': 'program3'},
         'controller': '',   # part of the controller's name, if more than one is paired
     },
 }
 ACTIONS = ('face1', 'face2', 'face3', 'rest', 'follow', 'relax', 'talk', 'nothing',
-           'sound1', 'sound2', 'sound3', 'sound4', 'sound5', 'sound6')
+           'sound1', 'sound2', 'sound3', 'sound4', 'sound5', 'sound6',
+           'program1', 'program2', 'program3')
 
 
 def clean_face(old, new):

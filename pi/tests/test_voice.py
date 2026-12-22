@@ -320,7 +320,7 @@ class VoiceChecks(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([a['key'] for a in self.actions.list()], ['stopp'])
 
     async def test_uno_errors_reach_whoever_waits(self):
-        from bridge import UnoTrouble
+        from trouble import UnoTrouble
         self.bridge.write_line = lambda line: True
         waiting = asyncio.ensure_future(self.bridge.ask('UP', r'DONE \d'))
         await asyncio.sleep(0)

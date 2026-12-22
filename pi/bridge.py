@@ -20,6 +20,7 @@ line for the pages and its own addresses under /api:
     sound.py   her six sounds, playing and recording                 #SOUND {...}
     voice.py   listening and answering, with the brain at home       #VOICE {...}
     teach.py   her toys; the eye service does the learning           /api/toys
+    programs.py  her block programs, kept and run here               #PROG {...}
 
 What MaRobo can do is one list, actions.py. abilities.py fills it.
 
@@ -41,6 +42,8 @@ import threading
 import serial
 from aiohttp import web, WSMsgType
 
+from trouble import UnoTrouble
+
 BAUD = 115200
 BOOT_SECONDS = 2.5          # the Uno resets when the port opens
 MAX_LINE = 46               # the Uno's line buffer holds 47 characters
@@ -55,10 +58,6 @@ def find_uno(preferred=None):
         if found:
             return found[0]
     return None
-
-
-class UnoTrouble(Exception):
-    """The Uno did not do what was asked."""
 
 
 class Bridge:
@@ -123,7 +122,7 @@ class Bridge:
                 continue
             if pattern.match(line):
                 future.set_result(line)
-            elif line.startswith('ERR') or line.startswith('READY'):
+            elif line.startswith(('ERR', 'READY')) or line == 'MODE KNOB':     # the knob has taken over
                 future.set_exception(UnoTrouble(line))
         if self.head:
             self.head.uno_line(line)
@@ -296,6 +295,7 @@ def main():
     from abilities import add_abilities   # here, so that the event loop exists
     from actions import Actions
     from head import Head
+    from programs import Programs
     from sound import Sound
     from teach import Teach
     from voice import Voice
@@ -304,8 +304,9 @@ def main():
     sound = Sound(bridge, data)
     voice = Voice(bridge, data, sound, actions)
     teach = Teach(bridge, data, args.eye, sound, voice)
-    bridge.parts = [head, sound, voice, teach]
-    add_abilities(actions, bridge, head, sound, voice, teach)
+    programs = Programs(bridge, data, args.eye, head, sound, voice)
+    bridge.parts = [head, sound, voice, teach, programs]
+    add_abilities(actions, bridge, head, sound, voice, teach, programs)
     threading.Thread(target=bridge.serial_thread, daemon=True).start()
 
     app = web.Application(client_max_size=1024 ** 2, middlewares=[only_our_pages])

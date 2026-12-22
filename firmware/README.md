@@ -59,7 +59,7 @@ The arm drawing mounts the horn at the servo's rest end (0 or 180 degrees), with
 cd site && python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000/blocks.html> in Chrome, press connect and pick the Uno. After the first time the page reconnects by itself. Without a Uno the arm on screen moves instead. The program is kept in the browser. Space bar starts and stops.
+Open <http://localhost:8000/blocks.html> in Chrome, press connect and pick the Uno. After the first time the page reconnects by itself. Without a Uno the arm on screen moves instead. The program is kept in the browser. Space bar starts and stops. Opened from the Pi, the page can do more: `pi/README.md`, "Her block programs".
 
 ## Commands
 
