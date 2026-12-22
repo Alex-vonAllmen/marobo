@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Installs MaRobo's eye (missions 3 and 4) on the Raspberry Pi as a service that starts at boot:
-# the camera picture with zoom, and face detection for hide and seek.
+# Installs MaRobo's eye (missions 3, 4 and 7) on the Raspberry Pi as a service that starts at boot:
+# the camera picture with zoom, face detection for hide and seek, and the teach game (mission 7).
 # Run on the Pi, from this folder:  ./install-eye.sh
 # Options are passed on to eye_stream.py, for example:  ./install-eye.sh --rotate 180
 # Run it again after an update. It is safe to run as often as you like.
@@ -33,7 +33,7 @@ fi
 echo "3/4  Service marobo-eye"
 sudo tee /etc/systemd/system/marobo-eye.service >/dev/null <<EOF
 [Unit]
-Description=MaRobo's eye: camera picture and face detection on port $PORT, nothing recorded
+Description=MaRobo's eye: camera picture and face detection and the teach game on port $PORT
 After=network-online.target
 Wants=network-online.target
 
@@ -59,7 +59,7 @@ if systemctl is-active --quiet marobo-eye; then
   echo "  The eye with zoom:  http://$(hostname).local:$PORT"
   echo "  Hide and seek:      http://$(hostname).local:$PORT/find"
   # The service logs which face detector it loaded, or why it has none.
-  journalctl -u marobo-eye -n 20 --no-pager -o cat | grep -i "face detection" | tail -1 | sed 's/^/  /' || true
+  journalctl -u marobo-eye -n 20 --no-pager -o cat | grep -iE "face detection|teach game" | tail -2 | sed 's/^/  /' || true
   echo "Log: journalctl -u marobo-eye -f"
 else
   echo "The service did not start. Last log lines:" >&2

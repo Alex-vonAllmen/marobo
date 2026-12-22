@@ -70,7 +70,7 @@
 
 <section id="architecture">
   <h2>How it fits together</h2>
-  <p>Three computers, each doing what it is good at. The Arduino keeps the motion smooth, the Pi handles senses and anything that must stay private, and a bigger machine does the heavy thinking.</p>
+  <p>Three computers, each doing what it is good at. The Arduino keeps the motion smooth and stops him at walls and edges, the Pi handles his senses and her programs, and a Mac mini at home does the heavy thinking.</p>
   <div class="arch-scroll">
     <div class="arch">
       <div class="node">
@@ -79,7 +79,7 @@
         <ul>
           <li>Two 12 V drive motors through a motor shield</li>
           <li>Seven servos through an I2C servo driver: head rotation, neck top, neck bottom, two eyes, two arms</li>
-          <li>Animation queue and smooth servo acceleration</li>
+          <li>Moves every servo smoothly and inside stored limits</li>
           <li>Two distance sensors that stop it at walls and edges</li>
           <li>Battery level monitor</li>
         </ul>
@@ -91,19 +91,19 @@
         <ul>
           <li>Camera behind a flat window in one eye, microphone, speaker</li>
           <li>Bluetooth game controller, paired with the Pi directly</li>
-          <li>Stock web interface: joystick, sounds, block editor</li>
-          <li>Face following, wake word and speech to text, on the device</li>
+          <li>Our own pages: driving, faces, sounds, toys, block editor</li>
+          <li>Face following and his voice, on the device</li>
           <li>Teach game: pictures, classifier, answers</li>
         </ul>
       </div>
-      <div class="wire"><span class="arrow">&#8644;</span>Home Wi-Fi<br>text only</div>
+      <div class="wire"><span class="arrow">&#8644;</span>Home Wi-Fi<br>only while she<br>holds the button</div>
       <div class="node">
         <span class="where">Off the robot</span>
-        <h3>Laptop or cloud</h3>
+        <h3>Mac mini at home</h3>
         <ul>
-          <li>Speech to text, only if the Pi proves too slow</li>
-          <li>Language model that answers and calls robot tools</li>
-          <li>Reinforcement learning side quest in simulation</li>
+          <li>Speech to text, in German</li>
+          <li>Language model that answers and picks what he does</li>
+          <li>No cloud</li>
         </ul>
       </div>
     </div>
@@ -258,7 +258,7 @@
       <div class="body">
         <div class="head"><h3>One track turns</h3><span class="when">Feb 2027</span><span class="pill">Not started</span></div>
         <dl class="track">
-          <dt>Build</dt><dd>Assemble one wheel frame with its motor, gears and track. Wire the Arduino and motor shield and flash the stock sketch. First test over serial with <code>w</code> <code>a</code> <code>s</code> <code>d</code> to drive and <code>q</code> to stop, then from the controller.</dd>
+          <dt>Build</dt><dd>Assemble one wheel frame with its motor, gears and track. Wire the Arduino and motor shield and tell our sketch that it now has motors. First test from the driving page with the track in the air, then from the controller.</dd>
           <dt>Printing</dt><dd>All track links and the drive gears.</dd>
           <dt>Her part</dt><dd class="hers">Counts links into rows of ten, helps close the track, and spins it with the controller.</dd>
           <dt>Idea</dt><dd>Gears trade speed for strength.</dd>
@@ -314,7 +314,7 @@
       <div class="body">
         <div class="head"><h3>It listens and answers</h3><span class="when">Apr 2027</span><span class="pill">Not started</span></div>
         <dl class="track">
-          <dt>Build</dt><dd>AI layer two. Wake word and speech to text on the Pi, with the laptop as fallback if the Pi is too slow, then a language model that can answer and call four robot tools: <code>drive</code>, <code>look</code>, <code>play_animation</code> and <code>play_sound</code>. Text to speech on the Pi. A button on the game controller works as push-to-talk next to the wake word. Target: the answer starts within two seconds, because a small child will not wait longer.</dd>
+          <dt>Build</dt><dd>AI layer two, in German. A button on the game controller works as push-to-talk. A Mac mini at home turns her words into text, and a language model on the same machine answers and picks from a list of things he can do. Text to speech on the Pi. Target: the answer starts within two seconds, because a small child will not wait longer.</dd>
           <dt>Printing</dt><dd>Nothing.</dd>
           <dt>Her part</dt><dd class="hers">Holds the talk button and asks it to come. Decides the robot's character and its rules, in her own words. We write them into its instructions together and test whether it keeps them.</dd>
           <dt>Idea</dt><dd>You steer this kind of machine with language, and it does not always do what you meant.</dd>
@@ -329,34 +329,35 @@
 
 <section id="software">
   <h2>Software</h2>
-  <p>The plan is to keep the stock code running and add the AI as a separate service next to it, so the robot still works as a remote-controlled toy when the clever parts are broken.</p>
+  <p>All of it is our own code since 22 December 2026. The first plan was to keep chillibasket's sketch and web interface running and add the AI next to them. By mission 5 our own sketch and pages already did most of that work, so his code is no longer part of the plan. His pin and channel order stays, so his wiring diagram still applies. When the Mac mini is off, he still drives, follows faces and runs her programs. He only stops understanding her.</p>
+  <p>The code for all missions is written. It passes its tests in simulators and on a computer. The parts for motors, distance sensors, microphone and speaker have not met the real hardware yet.</p>
   <dl class="stack">
     <dt>Motion</dt>
     <dd>
-      <span>Stock Arduino sketch from <a href="https://github.com/chillibasket/walle-replica">chillibasket/walle-replica</a>. It queues animations, smooths servo acceleration and reads commands from the Pi without blocking.</span>
-      <span>New: two distance sensors on the Arduino stop forward motion at an obstacle or a drop. The check runs on the Arduino, so it holds even when the Pi has crashed.</span>
-      <span>Commands are single characters at 115200 baud: <code>w</code> <code>a</code> <code>s</code> <code>d</code> drive, <code>q</code> stops, <code>j</code> <code>l</code> tilt the head, <code>i</code> <code>k</code> move the eyes.</span>
+      <span>Our own Arduino sketch. It moves the servos smoothly, keeps them inside their limits, drives the motors and watches the battery. It fills 67 percent of the Uno's program memory.</span>
+      <span>Two distance sensors on the Arduino stop forward motion at an obstacle or a drop. The check runs on the Arduino, so it holds even when the Pi has crashed.</span>
+      <span>Commands are lines of text at 115200 baud, for example <code>ARM UP</code>, <code>DRIVE 120 120</code> or <code>STOP</code>. A drive command has to be repeated within 0.4 seconds, or he stops.</span>
     </dd>
     <dt>Remote control</dt>
     <dd>
-      <span>New: a Bluetooth game controller is the main control. It pairs with the Pi, and a small service turns sticks and buttons into the commands above. No phone, browser or Wi-Fi is involved. If the connection drops, the service sends stop.</span>
-      <span>Stock Flask web interface on the Pi, kept for setup and debugging: on-screen joystick, manual servo control, sounds, text to speech, a drag-and-drop block editor and a camera stream. A systemd service starts it at boot.</span>
+      <span>A Bluetooth game controller is the main control. It pairs with the Pi, and a small service turns sticks and buttons into the commands above. No phone, browser or Wi-Fi is involved. If the connection drops, the service sends stop.</span>
+      <span>Our own pages on the Pi: a driving pad, his faces, her sounds, the toys, the camera and the block editor. One service owns the connection to the Arduino, and everything else goes through it. Her block programs are stored on the Pi and also start from a controller button.</span>
     </dd>
     <dt>Face following</dt>
     <dd>
-      <span>New. A face detector on the Pi turns the offset of the face from the image centre into head and eye commands. Candidates are MediaPipe and OpenCV.</span>
+      <span>A face detector in OpenCV on the Pi turns the offset of the face from the image centre into head movements.</span>
     </dd>
     <dt>Voice loop</dt>
     <dd>
-      <span>New. Wake word or a push-to-talk button on the controller, speech to text, language model with tool calls, text to speech. Candidates are openWakeWord, a Whisper-family model and Piper. Which language model runs behind it is an open decision.</span>
-      <span>The model never sends raw serial commands. It calls four named tools with limits on speed and duration, and the service translates those into the commands above.</span>
+      <span>A push-to-talk button on the controller. Whisper turns her German into text, and a Gemma model answers. Both run on a Mac mini at home, not in a cloud. Piper speaks the answer on the Pi.</span>
+      <span>The model never sends commands to the Arduino. It can only pick from the list of things he can do at that moment, and it has no say over speed or duration. The word "Stopp" does not go through the model at all.</span>
     </dd>
     <dt>Teach game</dt>
     <dd>
-      <span>New. Image embeddings from a small pretrained vision model plus a nearest-neighbour classifier, all on the Pi. Her examples are stored as pictures in folders named after each object, so she can look at exactly what the robot learned from.</span>
+      <span>Image embeddings from a small pretrained vision model plus a nearest-neighbour classifier, all on the Pi. Her examples are stored as pictures in folders named after each object, so she can look at exactly what the robot learned from.</span>
     </dd>
   </dl>
-  <p>The stock code is licensed GPL-3.0. Everything I derive from it will be published under the same licence, in the <a href="https://github.com/Alex-vonAllmen/marobo">project repository</a>, which already holds the source of this site. Our own new code will be published there too.</p>
+  <p>Our code is under the MIT licence in the <a href="https://github.com/Alex-vonAllmen/marobo">project repository</a>, together with the source of this site.</p>
 </section>
 
 <section id="safety">
@@ -365,13 +366,13 @@
   <ul class="plain">
     <li><strong>Battery.</strong> Whatever battery we pick has a hard case and is charged outside the robot. A fuse and a low-voltage cutoff sit between the battery and everything else.</li>
     <li><strong>Walls and edges.</strong> Two distance sensors stop forward motion at an obstacle or a drop, whatever the controller, the Pi or the language model asked for.</li>
-    <li><strong>Lost connection.</strong> When the game controller disconnects or its battery dies, the robot stops. The Arduino should also stop by itself when the Pi goes silent. That second check needs a heartbeat the stock code does not have, and it is not written yet.</li>
+    <li><strong>Lost connection.</strong> When the game controller disconnects, he stops. When it goes silent without disconnecting, he stops after three seconds at most. The Arduino also stops by itself when the Pi has been silent for 0.4 seconds. All three are written and still have to be tested on the real robot.</li>
     <li><strong>Pinch points.</strong> Treads and arm linkages can catch small fingers. Drive speed is capped in software while she is the driver.</li>
     <li><strong>Printer.</strong> The nozzle and bed are hot, so she takes no part off the plate without supervision.</li>
-    <li><strong>No pictures or audio of her leave the house.</strong> Face following and the teach game run on the robot. Speech is transcribed at home, and only the text goes to the language model.</li>
-    <li><strong>The microphone has a physical off switch.</strong> Nothing is recorded before the wake word or the talk button.</li>
+    <li><strong>No pictures or audio of her leave the house.</strong> Face following and the teach game run on the robot. Speech to text and the language model run on a Mac mini at home, so not even the text goes out. The recording is never saved.</li>
+    <li><strong>The microphone has a physical off switch.</strong> He listens only while the talk button is held.</li>
     <li><strong>This site.</strong> It does not give her name or age and shows no photo or recording of her. Photos show the robot and its parts, and location data is removed before a photo is published.</li>
-    <li><strong>Home network only.</strong> The stock web interface has a simple login that is not meant for untrusted networks, so the robot is never exposed to the internet.</li>
+    <li><strong>Home network only.</strong> His pages have no login. Anyone in our Wi-Fi can use them, so the robot is never exposed to the internet.</li>
   </ul>
 </section>
 
@@ -379,12 +380,12 @@
   <h2>Open decisions</h2>
   <ul class="plain">
     <li><strong>Clean shutdown.</strong> The power button is a latching switch with an LED ring, like the other builder's. Cut straight into the battery line it would switch off the Pi without a clean shutdown. Either the switch drives a relay that the Pi releases after shutting down, or the Pi watches the switch and turns itself off. Not chosen.</li>
-    <li><strong>Language model.</strong> A cloud model answers faster and better. A local model on the laptop keeps even the text at home. I will measure response time for both before choosing.</li>
-    <li><strong>Sharing the serial port.</strong> The stock web interface owns the connection to the Arduino. The AI service and the controller service should send their commands through that interface instead of opening the port a second time. How cleanly that works is untested.</li>
+    <li><strong>Speed of the answer.</strong> We start with a language model on a Mac mini at home. Whether it answers within two seconds, and whether it understands a child's voice, is not measured yet.</li>
+    <li><strong>Memory card.</strong> The power is cut without warning, so the Pi should run from a read-only card. Her faces, sounds, toys and programs have to be saved somewhere. They need a small partition or a USB stick of their own. Not built.</li>
     <li><strong>Camera fit.</strong> The camera eye gets a double-domed watch glass, and the standard Camera Module 3 lens clears the opening if it sits within about 20 mm of it. Where the camera sits on the printed mount is not measured yet.</li>
-    <li><strong>Sensor bracket.</strong> Where the two distance sensors mount on the front without spoiling the look, and whether the extra code still fits in the Arduino Uno's memory.</li>
+    <li><strong>Sensor bracket.</strong> Where the two distance sensors mount on the front without spoiling the look.</li>
     <li><strong>Pace.</strong> One session a week is a guess. I will adjust after mission 3.</li>
-    <li><strong>Wake word or talk button.</strong> A wake word has to cope with a child's voice. A talk button is simpler and only listens while it is held. Both are planned, and she decides which one she uses.</li>
+    <li><strong>Wake word or talk button.</strong> A wake word has to cope with a child's voice. A talk button is simpler and only listens while it is held. The talk button is written, the wake word is not. We decide after she has used the button.</li>
   </ul>
 </section>
 

@@ -5,7 +5,8 @@
     python3 pi/bridge.py --device <that port>   in a second terminal
     open http://localhost:8080/head.html
 
-Options: --knob 0..1023 (where the knob stands), --driver 0 (no servo driver connected).
+Options: --knob 0..1023 (where the knob stands), --driver 0 (no servo driver connected),
+--robot 1 (motor shield, both distance sensors and a full battery), --wall <mm> (in front of him).
 Needs g++ (on the Mac: xcode-select --install). Linux and macOS. Not used on the robot.
 """
 import os

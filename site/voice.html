@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice | MaRobo</title>
+<meta name="description" content="MaRobo's voice: a child records six sounds and talks to him with one big button. Works when the page is opened from the Raspberry Pi in the robot.">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/voice/voice.css">
+</head>
+<body data-phase="idle">
+
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+  <!-- the big button: what MaRobo is doing -->
+  <symbol id="p-idle" viewBox="0 0 64 64"><rect class="l" x="24" y="6" width="16" height="30" rx="8"/><path class="l" d="M14 28a18 18 0 0 0 36 0M32 46v12M22 58h20"/></symbol>
+  <symbol id="p-listening" viewBox="0 0 64 64"><path class="l" d="M20 26a14 14 0 0 1 28 0c0 10-9 11-9 20 0 6-9 9-13 3M27 27a7 7 0 0 1 14 0c0 5-5 6-7 9"/><path class="l" d="M10 14c-5 8-5 16 0 24"/></symbol>
+  <symbol id="p-thinking" viewBox="0 0 64 64"><circle class="d1" cx="14" cy="32" r="6"/><circle class="d2" cx="32" cy="32" r="6"/><circle class="d3" cx="50" cy="32" r="6"/></symbol>
+  <symbol id="p-speaking" viewBox="0 0 64 64"><path class="l" d="M8 25v14h9l13 11V14L17 25z"/><path class="l" d="M40 23c5 5 5 13 0 18M48 15c10 10 10 24 0 34"/></symbol>
+  <!-- pictures for her sounds -->
+  <symbol id="s-laugh" viewBox="0 0 64 64"><path class="l" d="M14 24l8-6 8 6M34 24l8-6 8 6"/><path d="M14 34h36c0 11-8 18-18 18s-18-7-18-18z"/></symbol>
+  <symbol id="s-horn" viewBox="0 0 64 64"><path class="l" d="M14 26v12h8l24 12V14L22 26zM22 38v12h8"/><path class="l" d="M54 26c3 4 3 8 0 12"/></symbol>
+  <symbol id="s-bell" viewBox="0 0 64 64"><path class="l" d="M12 46h40c-5-4-6-9-6-17a14 14 0 0 0-28 0c0 8-1 13-6 17zM32 8v6M27 54h10"/></symbol>
+  <symbol id="s-song" viewBox="0 0 64 64"><path class="l" d="M24 46V14l26-5v32"/><circle cx="17" cy="46" r="8"/><circle cx="43" cy="41" r="8"/></symbol>
+  <symbol id="s-animal" viewBox="0 0 64 64"><circle cx="16" cy="28" r="6"/><circle cx="27" cy="16" r="6"/><circle cx="40" cy="16" r="6"/><circle cx="50" cy="28" r="6"/><path d="M33 28c8 0 16 11 14 18-2 6-9 4-14 4s-12 2-14-4c-2-7 6-18 14-18z"/></symbol>
+  <symbol id="s-star" viewBox="0 0 64 64"><path d="M32 6l8 17 18 2-13 13 3 19-16-9-16 9 3-19L6 25l18-2z"/></symbol>
+  <symbol id="s-heart" viewBox="0 0 64 64"><path d="M32 54L11 33a12.5 12.5 0 0 1 21-13 12.5 12.5 0 0 1 21 13z"/></symbol>
+  <symbol id="s-bolt" viewBox="0 0 64 64"><path d="M37 5L13 37h15l-4 22 26-33H34z"/></symbol>
+  <!-- links -->
+  <symbol id="i-blocks" viewBox="0 0 64 64"><rect class="l" x="8" y="8" width="30" height="20" rx="4"/><rect class="l" x="8" y="36" width="48" height="20" rx="4"/></symbol>
+  <symbol id="i-drive" viewBox="0 0 64 64"><path class="l" d="M20 14h24a18 18 0 0 1 0 36H20a18 18 0 0 1 0-36z"/><circle cx="20" cy="32" r="6"/><circle cx="44" cy="32" r="6"/></symbol>
+  <symbol id="i-toys" viewBox="0 0 64 64"><circle class="l" cx="18" cy="16" r="8"/><circle class="l" cx="46" cy="16" r="8"/><circle class="l" cx="32" cy="34" r="20"/><circle cx="25" cy="31" r="3"/><circle cx="39" cy="31" r="3"/><path class="l" d="M27 42c3 3 7 3 10 0"/></symbol>
+  <symbol id="i-head" viewBox="0 0 64 64"><circle class="l" cx="32" cy="32" r="24"/><circle cx="23" cy="27" r="4"/><circle cx="41" cy="27" r="4"/><path class="l" d="M21 39c6 6 16 6 22 0"/></symbol>
+</defs></svg>
+
+<header class="bar">
+  <a class="home" href="index.html" title="MaRobo website"><span class="plate">MaRobo</span></a>
+  <div class="links">
+    <a class="link icon" href="blocks.html" title="Block editor" aria-label="Block editor"><svg><use href="#i-blocks"/></svg></a>
+    <a class="link icon" href="head.html" title="Head: move it, make faces" aria-label="Head: move it, make faces"><svg><use href="#i-head"/></svg></a>
+    <a class="link icon" href="toys.html" title="Toys: teach him" aria-label="Toys: teach him"><svg><use href="#i-toys"/></svg></a>
+    <a class="link icon" href="drive.html" title="Drive" aria-label="Drive"><svg><use href="#i-drive"/></svg></a>
+    <span id="link" class="link" data-state="none"><span class="dot" aria-hidden="true"></span><span id="link-text">On screen only</span></span>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="talk" aria-label="Talk to MaRobo">
+    <button id="talk" type="button" aria-label="Hold and speak">
+      <svg><use id="talk-use" href="#p-idle"/></svg>
+    </button>
+  </section>
+  <section class="sounds" id="sounds" aria-label="Her six sounds"></section>
+</main>
+
+<details class="adult" id="adult">
+  <summary>For adults: volume, trying it out, what is missing</summary>
+  <div class="adult-body">
+    <ul id="checks" class="checks"></ul>
+    <p class="row"><label>Volume <input id="volume" type="range" min="0" max="1" step="0.05" value="0.6"></label></p>
+    <form id="ask" class="row"><input id="ask-text" type="text" maxlength="300" placeholder="Frag MaRobo etwas" autocomplete="off" aria-label="Ask MaRobo in writing"><button type="submit">Ask</button></form>
+    <p id="said" class="said" hidden></p>
+    <p>Hold the round button, on this page or L on the controller, and speak German. The sound goes to the Mac mini at home and nowhere else, and nothing is stored. A sound of hers is recorded while the red dot is held. Set-up: <code>pi/README.md</code> and <code>brain/README.md</code>.</p>
+  </div>
+</details>
+
+<footer class="status" role="status" aria-live="polite"><span id="status-text">Hold the big button and speak. Hold a red dot to record a sound.</span></footer>
+
+<script src="assets/voice/voice.js"></script>
+</body>
+</html>

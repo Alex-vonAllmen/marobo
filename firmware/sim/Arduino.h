@@ -14,7 +14,15 @@
 #define pgm_read_ptr(address) (*(const void* const*)(address))
 #define strlen_P strlen
 #define strncmp_P strncmp
+#define strcmp_P strcmp
+#define PSTR(text) (text)
 #define A0 14
+#define A1 15
+#define A2 16
+#define INPUT 0
+#define OUTPUT 1
+#define LOW 0
+#define HIGH 1
 #define WIRE_HAS_TIMEOUT 1
 #define constrain(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 #define max(a, b) ((a) > (b) ? (a) : (b))
@@ -31,6 +39,16 @@ extern int pcaCounts[16];            // pulse per channel in driver counts, -1 =
 extern int pcaPrescale;
 extern long pcaWrites;               // how many pulses were written
 extern int armDegrees;               // last Servo.write on D9
+extern bool armAttached;             // does D9 get servo pulses?
+extern int pinModes[20], pinLevels[20], pinPwm[20];
+extern int currentRaw[2];            // what the motor shield reports on A1 and, with the shield, A0
+extern bool shieldOn;                // the motor shield is plugged on: A0 is a motor current, not the knob
+extern int batteryRaw;               // what analogRead(A2) returns
+extern bool muxConnected;            // is the TCA9548A there?
+extern int muxChannel;
+struct Eye { bool connected, silent; int mm; };
+extern Eye eye[2];                   // the two distance sensors behind it
+extern long dogMs;                   // when the watchdog was last fed, -1: it is off
 extern uint8_t eeprom[1024];
 extern std::deque<char> toSketch;    // bytes waiting in the serial port
 extern std::string fromSketch;       // what the sketch printed
@@ -39,7 +57,14 @@ double pulseUs(int channel);         // pulse width of a channel in microseconds
 
 inline unsigned long millis() { return sim::nowMs; }
 inline void delay(unsigned long ms) { sim::nowMs += ms; }
-inline int analogRead(int) { return sim::knobRaw; }
+inline int analogRead(int pin) {
+  if (pin == A2) return sim::batteryRaw;
+  if (pin == A1) return sim::currentRaw[1];
+  return sim::shieldOn ? sim::currentRaw[0] : sim::knobRaw;
+}
+inline void pinMode(int pin, int mode) { sim::pinModes[pin] = mode; }
+inline void digitalWrite(int pin, int level) { sim::pinLevels[pin] = level; }
+inline void analogWrite(int pin, int pwm) { sim::pinModes[pin] = OUTPUT; sim::pinPwm[pin] = pwm; }
 inline long map(long x, long inLo, long inHi, long outLo, long outHi) {
   return (x - inLo) * (outHi - outLo) / (inHi - inLo) + outLo;
 }
