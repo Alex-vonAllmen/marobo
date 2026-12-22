@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toys | MaRobo</title>
+<meta name="description" content="MaRobo's teach game: a child shows him her toys, says their names and sees what he learned from. Works when the page is opened from the Raspberry Pi in the robot.">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/toys/toys.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+  <symbol id="i-camera" viewBox="0 0 64 64"><path class="l" d="M8 20h11l5-8h16l5 8h11v32H8z"/><circle class="l" cx="32" cy="35" r="9"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 64 64"><path class="l" d="M20 34V16a4 4 0 0 1 8 0v14V11a4 4 0 0 1 8 0v19V14a4 4 0 0 1 8 0v24c0 11-5 18-15 18-8 0-11-5-14-11l-6-11c-2-5 4-7 7-3z"/></symbol>
+  <symbol id="i-what" viewBox="0 0 64 64"><path class="l" d="M22 22a10 10 0 1 1 15 9c-4 2-5 5-5 9"/><circle cx="32" cy="52" r="4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 64 64"><path class="l" d="M32 12v40M12 32h40"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 64 64"><path class="l" d="M12 18h40M24 18v-6h16v6M17 18l3 36h24l3-36M27 28v16M37 28v16"/></symbol>
+  <symbol id="i-back" viewBox="0 0 64 64"><path class="l" d="M54 32H12M28 14L10 32l18 18"/></symbol>
+  <symbol id="i-loud" viewBox="0 0 64 64"><path class="l" d="M8 25v14h9l13 11V14L17 25zM40 23c5 5 5 13 0 18M48 15c10 10 10 24 0 34"/></symbol>
+  <symbol id="i-blocks" viewBox="0 0 64 64"><rect class="l" x="8" y="8" width="30" height="20" rx="4"/><rect class="l" x="8" y="36" width="48" height="20" rx="4"/></symbol>
+  <symbol id="i-head" viewBox="0 0 64 64"><circle class="l" cx="32" cy="32" r="24"/><circle cx="23" cy="27" r="4"/><circle cx="41" cy="27" r="4"/><path class="l" d="M21 39c6 6 16 6 22 0"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 64 64"><rect class="l" x="24" y="6" width="16" height="30" rx="8"/><path class="l" d="M14 28a18 18 0 0 0 36 0M32 46v12M22 58h20"/></symbol>
+</defs></svg>
+
+<header class="bar">
+  <a class="home" href="index.html" title="MaRobo website"><span class="plate">MaRobo</span></a>
+  <div class="links">
+    <a class="link icon" href="blocks.html" title="Block editor" aria-label="Block editor"><svg><use href="#i-blocks"/></svg></a>
+    <a class="link icon" href="head.html" title="Head: move it, make faces" aria-label="Head: move it, make faces"><svg><use href="#i-head"/></svg></a>
+    <a class="link icon" href="voice.html" title="Voice: her sounds, talking" aria-label="Voice: her sounds, talking"><svg><use href="#i-voice"/></svg></a>
+    <span id="link" class="link" data-state="none"><span class="dot" aria-hidden="true"></span><span id="link-text">On screen only</span></span>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="look" aria-label="What MaRobo sees">
+    <div class="picture"><img id="eye" alt="What MaRobo sees" hidden><span class="frame" id="frame"></span></div>
+    <div class="guess" id="guess" data-know="none">
+      <span class="face" id="guess-face"><svg><use id="guess-icon" href="#i-what"/></svg><img id="guess-img" alt="" hidden></span>
+      <span class="sure" id="sure" role="img" aria-label="How sure he is"><i></i><i></i><i></i><i></i><i></i></span>
+      <button id="loud" type="button" aria-pressed="true" aria-label="Say the name aloud" title="Say the name aloud"><svg><use href="#i-loud"/></svg></button>
+    </div>
+  </section>
+  <section class="toys" id="toys" aria-label="Her toys"></section>
+</main>
+
+<section class="tray" id="tray" aria-label="The pictures he learned from" hidden>
+  <div class="tray-bar">
+    <button id="tray-back" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+    <button id="tray-bin" type="button" aria-label="Hold to forget this toy"><svg><use href="#i-bin"/></svg></button>
+  </div>
+  <div class="tray-pictures" id="tray-pictures"></div>
+</section>
+
+<footer class="status" role="status" aria-live="polite"><span id="status-text">Hold a toy into the square, then hold its camera button and turn the toy.</span></footer>
+
+<script src="assets/toys/toys.js"></script>
+</body>
+</html>
