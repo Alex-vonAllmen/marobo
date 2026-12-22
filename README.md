@@ -14,9 +14,12 @@ Website: `https://marobo.vonallmen.co` (not live yet).
 | `site/log.html` | Build log. New entries go at the top, from the template in the comment |
 | `site/files/` | Our own files: fit model picture, component boxes (STEP), CadQuery script, assembly drawings for the arm (mission 2), the camera eye (mission 3) and the head and neck on the desk stand (missions 3 to 5), and the wiring sheets for missions 2 and 5 (PDF) |
 | `site/photos/` | Build photos, one folder per date, prepared with `tools/prep_photos.py` |
-| `site/blocks.html` | MaRobo's block editor: picture blocks, talks to the Uno over Web Serial (Chrome or Edge) or through the Pi |
+| `site/blocks.html` | MaRobo's block editor: picture blocks, for arm, head, sounds and toys. The Pi keeps six programs and runs them. Without the Pi it moves the arm over Web Serial (Chrome or Edge) |
 | `site/head.html` | MaRobo's head: she moves it, keeps three faces and plays them (mission 5). Works when the Pi serves it |
-| `pi/` | Code for the Raspberry Pi. The bridge serves the site, passes the pages' commands to the Uno, keeps her faces, makes the head follow a face and reads the game controller (missions 2 and 5). The eye streams the camera picture and finds faces in it (missions 3 and 4). `pi/README.md` has the install steps |
+| `site/voice.html` | MaRobo's voice: her six sounds and the talk button (missions 6 and 13). Works when the Pi serves it |
+| `site/toys.html` | The teach game: she shows MaRobo her toys and sees what he learned from (mission 7). Works when the Pi serves it |
+| `brain/` | Code for the Mac mini at home: speech to text and the language model, both local. `brain/README.md` has the install steps |
+| `pi/` | Code for the Raspberry Pi. The bridge serves the site, passes the pages' commands to the Uno, keeps her faces and sounds, makes the head follow a face, reads the game controller, runs her block programs and lets her talk with MaRobo. The eye streams the camera picture, finds faces in it and learns her toys (missions 3, 4 and 7). `pi/README.md` has the install steps |
 | `site/assets/` | Stylesheet, fonts (served from the site), the script that shows the latest log entries on the home page |
 | `tools/prep_photos.py` | Resizes photos and removes all metadata, including location |
 | `deploy/` | Notes for hosting on the server |
@@ -48,7 +51,7 @@ The site makes no requests to other servers.
 - The remixes used are by JaZzMaN251, ZDC, dmdiego, Guenter, Fendermann and rene1960, listed with links and licences on the site's design changes page.
 - [WALL-E-DORA](https://mneuhaus.github.io/wall-e-dora) by mneuhaus is a more advanced build in the same lineage, and the source of the rear battery flap and front power button ideas.
 - [Blockly](https://github.com/google/blockly) by Google, Apache License 2.0, in `site/assets/vendor/blockly/`.
-- [OpenCV](https://opencv.org) (Apache License 2.0) finds the faces. The face detection model YuNet is by Shiqi Yu and others, MIT licence, in `pi/models/` with its licence file.
+- [OpenCV](https://opencv.org) (Apache License 2.0) finds the faces. The face detection model YuNet is by Shiqi Yu and others, MIT licence, in `pi/models/` with its licence file. Toys are recognised with MobileNetV2 from the OpenCV model zoo, Apache License 2.0, sources in `pi/models/README.md`.
 - Font: Geist by Vercel, SIL Open Font License 1.1. Look based on the Grounded Precision design system, with Sunflower Yellow and Hot Pink from the build.
 
 ## Licence

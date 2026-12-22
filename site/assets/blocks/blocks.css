@@ -149,6 +149,21 @@ button:disabled { cursor: default; }
   text-align: center;
 }
 
+/* ---------- her six programs, when the Pi keeps them ---------- */
+
+.programs { display: none; width: 100%; margin-top: 18px; }
+.has-places .programs { display: block; }
+.places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.place { aspect-ratio: 1; border-radius: 14px; border: 4px solid var(--ink); background: var(--c); padding: 0; display: grid; place-items: center; }
+.place svg { width: 64%; height: 64%; }
+.place.empty { background: transparent; border-style: dashed; border-color: var(--mist); }
+.place.empty svg { opacity: 0.25; }
+.place.open { box-shadow: 0 0 0 4px var(--snow-alt), 0 0 0 8px var(--ink); }
+.place.runs { animation: runs 0.7s var(--ease) infinite alternate; }
+@keyframes runs { to { transform: scale(1.06); } }
+#place-name { width: 100%; margin-top: 16px; border: 0; border-bottom: 1px solid var(--mist); background: transparent; font: 600 15px var(--f-sans); color: var(--ink); text-align: center; padding: 4px 2px; }
+#place-name::placeholder { color: var(--mist); font-weight: 400; }
+
 /* ---------- status line, for the adult ---------- */
 
 .status {
@@ -168,11 +183,21 @@ button:disabled { cursor: default; }
 .blocklyToolboxFlyout .blocklyFlyoutBackground { stroke: var(--mist); }
 
 @media (max-width: 760px) {
-  .stage { grid-template-columns: 1fr; }
+  .stage { grid-template-columns: minmax(0, 1fr); }
   .marobo { display: none; }
+  .has-places .stage { grid-template-rows: 1fr auto; }
+  .has-places .marobo { display: block; border-left: 0; border-top: 1px solid var(--mist); padding: 10px 16px; }
+  .has-places .marobo > svg, .has-places .marobo .note, #place-name { display: none; }
+  .programs { margin: 0; }
+  .places { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .left .link.icon { display: none; }
   .link span#link-text { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .big { transition: none; }
+  .place.runs { animation: none; }
 }

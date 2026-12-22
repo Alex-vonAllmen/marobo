@@ -1,6 +1,6 @@
 # MaRobo on the Raspberry Pi
 
-`bridge.py` runs on the Pi. It serves the website, block editor and head page included, and passes their commands to the Arduino Uno on the Pi's USB port. The pages then work from any computer, tablet or phone on the home network, in any browser. Web Serial is not needed. Since mission 5 the bridge also keeps her faces, makes the head follow a face and reads the game controller (`head.py`, `gamepad.py`).
+`bridge.py` runs on the Pi. It serves the website, block editor and head page included, and passes their commands to the Arduino Uno on the Pi's USB port. The pages then work from any computer, tablet or phone on the home network, in any browser. Web Serial is not needed. Since mission 5 the bridge also keeps her faces, makes the head follow a face and reads the game controller (`head.py`, `gamepad.py`). Since mission 6 it plays and records her sounds (`sound.py`) and lets her talk with MaRobo (`voice.py`).
 
 ```
 browser  --WebSocket /ws-->  bridge.py on the Pi  --USB serial 115200-->  Uno
@@ -19,7 +19,7 @@ ssh -t oscar 'bash ~/rename-to-marobo.sh'
 
 The script removes the old service, moves `~/oscar` to `~/marobo`, sets the host name to `marobo` and reboots. Meanwhile, in `~/.ssh/config` on the Mac, change `Host oscar` to `Host marobo` and `HostName oscar.local` to `HostName marobo.local`. Then install the bridge as below (the folder exists already), and flash the Uno with sketch 0.1.6 (see "Flash the Uno without unplugging it"). The first `ssh marobo` asks to confirm the host key once, because the name is new.
 
-The block editor saves her program in the browser, per address. A program saved at `oscar.local:8080` does not show up at `marobo.local:8080`; rebuild it, it is a few blocks.
+Programs were kept in the browser then, per address. A program saved at `oscar.local:8080` does not show up at `marobo.local:8080`; rebuild it, it is a few blocks.
 
 ## Install
 
@@ -41,7 +41,7 @@ ssh -t marobo 'cd ~/marobo/pi && chmod +x install.sh && ./install.sh'
 
 The script installs `python3-aiohttp`, `python3-serial` and `python3-evdev` with apt, adds your user to the groups `dialout` (serial port) and `input` (game controller), and sets up the service `marobo-bridge`, which starts at boot.
 
-Then plug the Uno into the Pi and open <http://marobo.local:8080/blocks.html> or <http://marobo.local:8080/head.html>.
+Then plug the Uno into the Pi and open <http://marobo.local:8080/blocks.html>, <http://marobo.local:8080/head.html> or <http://marobo.local:8080/voice.html>.
 
 ## Update after changes
 
@@ -79,7 +79,7 @@ Port 8080, because `eye_stream.py` (mission 3) uses 8000. Both can run at the sa
 
 ## MaRobo's eye (missions 3 and 4)
 
-`eye_stream.py` streams the camera to <http://marobo.local:8000> as a mirror image and looks for faces in it. Nothing is recorded or saved. Both pages have no text.
+`eye_stream.py` streams the camera to <http://marobo.local:8000> as a mirror image and looks for faces in it. Nothing is recorded or saved, except the pictures she takes in the teach game. Both pages have no text.
 
 | Address | Mission | What she does there |
 |---|---|---|
@@ -91,7 +91,7 @@ The round yellow button at the bottom left of each page leads to the other one.
 Install it as a service that starts at boot, from the Mac in the repo folder. Run the same two lines again after every update of `pi/`:
 
 ```
-scp -r pi marobo:~/marobo/
+scp -r pi site marobo:~/marobo/
 ssh -t marobo 'cd ~/marobo/pi && chmod +x install-eye.sh && ./install-eye.sh'
 ```
 
@@ -150,6 +150,36 @@ python3 pi/tests/fake_eye.py photo.jpg
 
 Then open <http://localhost:8000/find>. `python3 pi/face_finder.py photo.jpg out.jpg` runs the detector on one photo, and `python3 pi/tests/test_face_finder.py` runs the checks.
 
+## Teach him your toys (mission 7)
+
+<http://marobo.local:8080/toys.html>. No text she has to read. The page comes from the bridge, the learning runs in the eye service next to the camera (`toys.py`).
+
+Tried in a browser with a pretend camera that showed real photos of things in a hand. Not tried with the Pi's camera and real toys.
+
+| Part of the page | What it does |
+|---|---|
+| Picture with the yellow square | What he sees. He looks only at the square, about 15 cm wide at 35 cm from the eye |
+| Big round picture and five dots | What he thinks it is, and how sure he is. A question mark: he does not know it |
+| Loudspeaker | He says the name aloud when he recognises a toy |
+| Card with the hand | The empty place. Take ten pictures without a toy first, with an empty hand in some of them |
+| Plus | A new toy, eight at most |
+| Yellow camera button | Hold it and turn the toy: three pictures a second, 40 at most. The small dots count to 20 |
+| Red dot | Hold it and say the name. If the brain on the Mac mini is there, it writes the name down as well |
+| The toy's picture | Opens the pictures he learned from. Tap one twice to throw it out. Hold the bin to forget the whole toy |
+
+How it works stands at the top of `toys.py`. In short: a finished network turns each picture into 1280 numbers, and he compares new numbers with those of her pictures. Nothing is trained, so a new picture counts at once.
+
+What to expect, from 960 photos of eight things in a hand, taken in six rooms (data set CORe50), taught in one room and tested in the others:
+
+- Five things with 20 pictures each: the right one came first in 95 of 100 looks. With 5 pictures each: 92.
+- Shown a thing he was never taught, he claimed to know it in about 2 of 10 single looks. The page averages six looks, which helps.
+- He goes by the whole square, so a wall that is in all pictures of one toy becomes part of that toy. That is a good way to fool him, and new pictures in another place repair it.
+- Two toys of the same shape and colour are hard.
+
+Controller and voice: "Was ist das?" makes him look and answer. Her toys are kept in `~/marobo/data/toys`, the recorded names in `~/marobo/data/sounds`. These are the only camera pictures that are saved, and they never leave the Pi. Her face can be in one if she holds a toy in front of it.
+
+Checks: `python3 pi/tests/test_toys.py`.
+
 ## MaRobo's head (mission 5)
 
 Not run on the real head yet: the head is not built. Everything here was tried with a pretend Uno (`firmware/sim/`) and a pretend camera. The controller part was not tried at all, see below.
@@ -190,8 +220,6 @@ How she makes a face: move the head with the square and the sliders until it loo
 
 Her faces are kept on the Pi in `~/marobo/data/head.json`, with the settings. Copying `pi/` and `site/` again does not touch that folder. To start over, delete the file and restart the bridge.
 
-In the block editor there is a new grey block with a round face. Its menu has the pink, the yellow and the blue face. The block plays that face and waits until the head is there.
-
 ### Following
 
 Following needs the eye service from mission 4 on the same Pi. With following on, the bridge listens to the face positions and turns the head, a little with each picture, until the biggest face is in the middle. No picture goes to the bridge, only positions.
@@ -226,9 +254,12 @@ After that it connects by itself when it is switched on. The bridge finds it wit
 | Y (left) | Face 1, pink |
 | X (top) | Face 2, yellow |
 | A (right) | Face 3, blue |
-| B (bottom) | Rest pose |
+| B (bottom) | Rest pose. Also ends programs, sounds and talking |
 | Start | Following on and off |
 | Select | Sleep |
+| L (upper left shoulder) | Hold it and speak |
+| R, L2, R2 | Her programs 1, 2 and 3 |
+| Cross: up, right, down, left | Her sounds 1 to 4 |
 | Left stick | Turns and nods the head while following is off |
 
 Coloured stickers on Y, X and A make the buttons match the faces on the page.
@@ -245,8 +276,11 @@ Then put the names into `"buttons"` in `~/marobo/data/head.json` and restart the
 
 ```
 "buttons": {"BTN_WEST": "face1", "BTN_NORTH": "face2", "BTN_EAST": "face3",
-            "BTN_SOUTH": "rest", "BTN_START": "follow", "BTN_SELECT": "relax"}
+            "BTN_SOUTH": "rest", "BTN_START": "follow", "BTN_SELECT": "relax",
+            "BTN_TL": "talk", "PAD_UP": "sound1"}
 ```
+
+A button that is not in the file keeps its job from the table. `"nothing"` takes a job away. The jobs are `face1` to `face3`, `rest`, `follow`, `relax`, `talk`, `sound1` to `sound6`, `program1` to `program3`.
 
 Bluetooth and 2.4 GHz Wi-Fi share one radio on the Pi. If the controller lags, put the Pi on the 5 GHz network.
 
@@ -262,6 +296,92 @@ Bluetooth and 2.4 GHz Wi-Fi share one radio on the Pi. If the controller lags, p
 
 Try it without the hardware, on the Mac: `firmware/sim/README.md` has a pretend Uno for the bridge. `python3 pi/tests/test_head.py` checks the faces, the following and the button handling without any hardware.
 
-The bridge has no password. Anyone on the home network can open the pages and move the arm and the head. Do not forward port 8080 to the internet.
+## Her block programs (missions 2, 5 and 11)
+
+<http://marobo.local:8080/blocks.html>. Opened from the Pi, the page only builds the program. The Pi keeps it and runs it (`programs.py`). A program therefore goes on when the page is closed or the tablet sleeps. It ends with the stop button, with B on the controller, when somebody starts to talk with him, or after ten minutes.
+
+Tried in a browser with a pretend Uno and a pretend camera. Not tried with the real head.
+
+| Part of the page | What it does |
+|---|---|
+| Six coloured squares on the right | Six programs. Tap one to open it. Dashed: still empty. What is on the page is kept by itself |
+| The open square, tapped again | Another picture for it |
+| Name field | You type it. The language model uses it: "Mach den Tassentanz!" |
+| Play and stop | The block that is running lights up |
+
+| Block | Does |
+|---|---|
+| Yellow arm | Arm up, arm down |
+| Grey face, arrows, target | One of her three faces. Look somewhere. Nod or shake the head. Follow a face, or stop |
+| Orange loudspeaker, speech bubble | One of her six sounds. Say a German sentence that you type |
+| Blue hourglass, green arrow | Wait. Repeat |
+| Teal eye with a round top | Each time he sees this: a face, or one of the toys she taught him. The program then stays awake until she stops it |
+| Teal hourglass with eye | Wait until he sees this |
+| Teal eye with two mouths | If he sees it now, the upper blocks. If not, the lower ones |
+
+New toys and sounds appear in the menus when the page is loaded again.
+
+On the controller, R starts program 1, L2 program 2 and R2 program 3. Change that in `head.json` as described below: `program1` to `program3`.
+
+A program that was built before this version and was kept in the browser moves into the first square when the page is opened from the Pi for the first time.
+
+Without the Pi (the Uno on the Mac, or the public website) the page works as before: the arm blocks move the arm, the new blocks only wait a moment.
+
+Checks: `python3 pi/tests/test_programs.py`. The programs are files in `~/marobo/data/programs`.
+
+## MaRobo's voice (missions 6 and 13)
+
+Tried with real speech recognition, a real language model and the real German voice on another computer. Not tried on the Pi: the amplifier, the speaker, the USB microphone, and a child's voice.
+
+### Set up
+
+1. Wire the amplifier with the power off: VIN to pin 4, GND to pin 6, BCLK to pin 12, LRC to pin 35, DIN to pin 40. The speaker goes to + and -. The microphone goes into a USB socket.
+2. From the Mac, in the repo folder:
+
+```
+scp -r pi site marobo:~/marobo/
+ssh -t marobo 'cd ~/marobo/pi && ./install.sh && ./install-voice.sh'
+ssh -t marobo 'sudo reboot'
+```
+
+`install-voice.sh` switches the amplifier on in `/boot/firmware/config.txt`, installs [Piper](https://github.com/OHF-Voice/piper1-gpl) into a folder of its own and downloads the German voice "thorsten". After the restart, `ssh marobo 'python3 ~/marobo/pi/sound.py'` shows the speaker and the microphone it found.
+
+3. For talking, set up the brain on the Mac mini: `brain/README.md`. Her six sounds work without it.
+
+### The voice page
+
+<http://marobo.local:8080/voice.html>. No text she has to read.
+
+| Part of the page | What it does |
+|---|---|
+| Big yellow button | Hold it and speak. Pink with an ear: he listens. Three dots: he thinks. Green: he speaks |
+| Six coloured squares | Tap: MaRobo plays her sound. Dashed: nothing recorded yet |
+| Red dot | Hold it and make a sound. Let go, and he plays it back. Silence at both ends is cut off. A slip of the finger does not wipe the old sound |
+| Small picture button | Another picture for the sound |
+| Name field | You type it. The language model uses the name: "Mach die Hupe!" |
+| "For adults" at the bottom | Volume, what is missing, and a line to ask him in writing |
+
+The recording runs through MaRobo's own microphone. A browser would give a page the computer's microphone only over HTTPS.
+
+Her sounds are kept in `~/marobo/data/sounds`. What she says to him is never written to the card.
+
+### How he sounds
+
+`~/marobo/data/voice.json`, for example `{"pitch": 1.3, "slow": 1.1}`, then restart the bridge. Pitch 1.0 is the voice as recorded, 1.18 is the default, higher is more like a small robot.
+
+### When something does not work
+
+| What you see | Look at |
+|---|---|
+| "No speaker found" | `aplay -l` on the Pi has to list MAX98357A. If not: restart after `install-voice.sh`, then the three signal wires |
+| "No microphone found" | The mute switch, then `arecord -l` |
+| He says "Mein Gehirn ist gerade nicht da" | The voice page, "For adults", says why |
+| He always hears nothing | Speak closer. Record a sound on the page to hear how loud the microphone is |
+
+Try it without the hardware: `python3 pi/tests/test_voice.py`.
+
+## Network
+
+The bridge has no password. Anyone on the home network can open the pages, move the arm and the head and use the microphone while a button on the page is held. Websites from elsewhere that are open in a browser at home cannot: the bridge accepts only its own pages. Do not forward port 8080 to the internet.
 
 MIT licence, written from scratch for this project.

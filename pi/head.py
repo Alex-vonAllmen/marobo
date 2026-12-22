@@ -9,7 +9,9 @@ their limits (firmware/README.md); this file decides where the head should go.
   Following  With following on, this file listens to the eye (eye_stream.py,
              /faces) and turns the head so that the biggest face stays in the
              middle of the picture. Only face positions arrive here, no picture.
-  Controller Buttons play the faces, the left stick turns the head (gamepad.py).
+  Controller Buttons play the faces and sounds, one is held for talking, the left stick
+             turns the head (gamepad.py). Other parts add what a button can do with
+             add_button().
 
 Pages talk to it in two ways:
   WebSocket /ws, lines that start with # (all other lines go to the Uno):
@@ -35,6 +37,7 @@ import time
 from aiohttp import ClientError, ClientSession, ClientTimeout, web
 
 from gamepad import Gamepad
+from store import load_json, save_json
 
 log = logging.getLogger('marobo-bridge')
 
@@ -60,12 +63,18 @@ DEFAULTS = {
         # servo name -> True: her slider for it works the other way round (page only)
         'flip': {},
         # Linux button name -> what it does. gamepad.py prints the names of a controller.
+        # PAD_... is the cross on the left, TRIGGER_... the lower shoulder buttons.
         'buttons': {'BTN_WEST': 'face1', 'BTN_NORTH': 'face2', 'BTN_EAST': 'face3',
-                    'BTN_SOUTH': 'rest', 'BTN_START': 'follow', 'BTN_SELECT': 'relax'},
+                    'BTN_SOUTH': 'rest', 'BTN_START': 'follow', 'BTN_SELECT': 'relax',
+                    'PAD_UP': 'sound1', 'PAD_RIGHT': 'sound2', 'PAD_DOWN': 'sound3', 'PAD_LEFT': 'sound4',
+                    'BTN_TL': 'talk', 'BTN_TR': 'program1', 'BTN_TL2': 'program2', 'TRIGGER_L': 'program2',
+                    'BTN_TR2': 'program3', 'TRIGGER_R': 'program3'},
         'controller': '',   # part of the controller's name, if more than one is paired
     },
 }
-ACTIONS = ('face1', 'face2', 'face3', 'rest', 'follow', 'relax')
+ACTIONS = ('face1', 'face2', 'face3', 'rest', 'follow', 'relax', 'talk', 'nothing',
+           'sound1', 'sound2', 'sound3', 'sound4', 'sound5', 'sound6',
+           'program1', 'program2', 'program3')
 
 
 def clean_face(old, new):
@@ -115,25 +124,24 @@ class Head:
         self.asked_at = 0.0
         self.told_at = 0.0
 
+        self.jobs = {}                   # what the other parts do on a button: name -> (down, up)
+        self.on_rest = []                # what else ends when she presses the rest button
+        self.held = set()                # jobs whose button is down
         self.gamepad = None
         if use_gamepad:
             self.gamepad = Gamepad(
                 lambda names: self.loop.call_soon_threadsafe(self.button, names),
                 lambda name: self.loop.call_soon_threadsafe(self.controller_changed, name),
-                self.settings.get('controller') or None)
+                self.settings.get('controller') or None,
+                on_release=lambda names: self.loop.call_soon_threadsafe(self.button_up, names))
             self.gamepad.start()
             self.loop.create_task(self.stick_loop())
 
     # ---- her faces and the settings, on disk
 
     def load(self):
-        try:
-            with open(self.file, encoding='utf-8') as f:
-                data = json.load(f)
-        except FileNotFoundError:
-            return
-        except (OSError, ValueError) as e:
-            log.warning('cannot read %s (%s), starting with empty faces', self.file, e)
+        data = load_json(self.file, {}, log)
+        if not isinstance(data, dict):
             return
         for i, stored in enumerate(data.get('faces', [])[:FACES]):
             try:
@@ -145,12 +153,7 @@ class Head:
             self.apply_settings(stored)
 
     def save(self):
-        os.makedirs(os.path.dirname(self.file), exist_ok=True)
-        tmp = self.file + '.new'
-        with open(tmp, 'w', encoding='utf-8') as f:
-            json.dump({'faces': self.faces, 'settings': self.settings}, f, indent=1, ensure_ascii=False)
-            f.write('\n')
-        os.replace(tmp, self.file)
+        save_json(self.file, {'faces': self.faces, 'settings': self.settings})
 
     def apply_settings(self, new):
         follow = new.get('follow', {})
@@ -164,7 +167,7 @@ class Head:
             self.settings['flip'] = {n: True for n in SERVOS if flip.get(n) is True}
         buttons = new.get('buttons')
         if isinstance(buttons, dict) and all(isinstance(k, str) and v in ACTIONS for k, v in buttons.items()):
-            self.settings['buttons'] = dict(buttons)
+            self.settings['buttons'].update(buttons)      # buttons that are not named keep their job
         if isinstance(new.get('controller'), str):
             self.settings['controller'] = new['controller'][:40]
 
@@ -179,8 +182,11 @@ class Head:
             s.update(settings=self.settings, servos=SERVOS, icons=ICONS, speeds=SPEEDS, uno=self.bridge.ready)
         return s
 
+    def state_line(self):
+        return '#HEAD ' + json.dumps(self.state(), separators=(',', ':'))
+
     def publish(self):
-        line = '#HEAD ' + json.dumps(self.state(), separators=(',', ':'))
+        line = self.state_line()
         if line != self.last_state:
             self.last_state = line
             self.bridge.broadcast(line)
@@ -308,7 +314,7 @@ class Head:
                 self.set_follow(False)
 
     async def command(self, line, ws):
-        """A line from a page that starts with #."""
+        """A line from a page that starts with #. False if it is not for the head."""
         words = line.upper().split()
         if words[0] == '#FACE' and len(words) == 2 and words[1] in ('1', '2', '3'):
             if not self.bridge.ready:
@@ -320,22 +326,48 @@ class Head:
         elif words[0] == '#FOLLOW' and words[1:] in (['ON'], ['OFF']):
             self.set_follow(words[1] == 'ON')
         else:
-            await ws.send_str('ERR unknown command for the bridge')
+            return False
+        return True
 
     # ---- the game controller
 
+    def add_button(self, job, down, up=None):
+        """Another part takes over what a button with this job does."""
+        self.jobs[job] = (down, up)
+
     def controller_changed(self, name):
         self.controller = name
+        if name is None:                     # switched off with a button held: let go of it
+            for job in list(self.held):
+                self.let_go(job)
         self.publish()
 
+    def job_of(self, names):
+        return next((self.settings['buttons'][n] for n in names if n in self.settings['buttons']), None)
+
+    def button_up(self, names):
+        self.let_go(self.job_of(names))
+
+    def let_go(self, job):
+        if job in self.held:
+            self.held.discard(job)
+            up = self.jobs.get(job, (None, None))[1]
+            if up:
+                up()
+
     def button(self, names):
-        action = next((self.settings['buttons'][n] for n in names if n in self.settings['buttons']), None)
+        action = self.job_of(names)
         log.info('controller button %s: %s', '/'.join(names), action or 'nothing')
         if action in ('face1', 'face2', 'face3'):
             if not self.play(int(action[-1])):
                 log.info('face %s is empty', action[-1])
         elif action == 'rest':
+            for stop in self.on_rest:
+                stop()
             self.rest()
+        elif action in self.jobs:
+            self.held.add(action)
+            self.jobs[action][0]()
         elif action == 'follow':
             self.set_follow(not self.follow)
         elif action == 'relax':

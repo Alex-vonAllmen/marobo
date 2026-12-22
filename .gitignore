@@ -2,3 +2,5 @@
 __pycache__/
 firmware/**/build/
 firmware/sim/marobo-uno-sim
+data
+voice-env

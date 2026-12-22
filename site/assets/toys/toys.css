@@ -1,0 +1,180 @@
+/* MaRobo's teach game. Same look as his other pages. Always light. Fonts are served from this site. */
+
+@font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 400; src: url("../fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 600; src: url("../fonts/geist-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-display: swap; font-weight: 400; src: url("../fonts/geist-mono-latin-400-normal.woff2") format("woff2"); }
+
+:root {
+  --pine: #1F3A2E;
+  --ocean: #3E6680;
+  --snow: #F6F4EE;
+  --snow-alt: #EFEDE6;
+  --sunken: #E6E3DA;
+  --ink: #0E1714;
+  --mist: #C9CFCB;
+  --muted: #5E6762;
+  --ember: #B5532A;
+  --sun: #FEC600;
+  --pink: #F5547C;
+  --f-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 80px minmax(440px, 1fr) auto;
+  background: var(--snow);
+  color: var(--ink);
+  font-family: var(--f-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+svg { display: block; }
+.defs { position: absolute; }
+svg { fill: currentColor; }
+/* Line parts of the pictures. The selector has no parent in it on purpose: the pictures are
+   drawn through <use>, and there a rule with a parent outside the picture does not match. */
+.l { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.dim { opacity: 0.15; }
+button { font: inherit; cursor: pointer; color: inherit; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--ocean); outline-offset: 2px; }
+
+/* ---------- top bar ---------- */
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--mist);
+}
+.home { text-decoration: none; justify-self: start; }
+.plate {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--pink);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0.14em;
+}
+
+.links { justify-self: end; display: flex; gap: 10px; align-items: center; }
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--mist);
+  border-radius: 8px;
+  background: var(--snow);
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.link.icon { padding: 0 10px; }
+.link svg { width: 26px; height: 26px; }
+.link .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--mist); }
+.link[data-state="ready"] { border-color: var(--pine); }
+.link[data-state="ready"] .dot { background: #2E8B57; }
+.link[data-state="busy"] .dot { background: var(--sun); }
+.link[data-state="lost"] .dot { background: var(--ember); }
+
+/* ---------- what he sees, and what he thinks it is ---------- */
+
+.stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; padding: 20px; min-height: 0; align-items: start; }
+.look { display: grid; gap: 16px; }
+.picture { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--ink); }
+.picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.frame { position: absolute; left: 50%; top: 50%; height: 62%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 6px solid var(--sun); border-radius: 20px; box-shadow: 0 0 0 999px rgba(14, 23, 20, 0.45); }
+.frame.flash { border-color: var(--pink); }
+.guess { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 14px 18px; border-radius: 16px; background: var(--snow-alt); border: 1px solid var(--mist); }
+.face { width: 150px; height: 150px; border-radius: 50%; border: 6px solid var(--mist); background: var(--snow); display: grid; place-items: center; overflow: hidden; color: var(--mist); }
+.face svg { width: 60%; height: 60%; }
+.face img { width: 100%; height: 100%; object-fit: cover; }
+.guess[data-know="toy"] .face { border-color: var(--pink); }
+.sure { display: flex; gap: 4%; }
+.sure i { flex: 0 1 44px; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--ink); background: transparent; }
+.sure i.on { background: var(--sun); }
+#loud { width: 64px; height: 64px; border-radius: 12px; border: 3px solid var(--ink); background: var(--snow); display: grid; place-items: center; padding: 0; opacity: 0.45; }
+#loud svg { width: 36px; height: 36px; }
+#loud[aria-pressed="true"] { background: var(--sun); opacity: 1; }
+
+/* ---------- her toys ---------- */
+
+.toys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.toy { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 8px; padding: 12px 8px; border-radius: 16px; background: var(--snow-alt); border: 1px solid var(--mist); min-width: 0; }
+.toy.seen { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(245, 84, 124, 0.35); }
+.toy .open { width: min(100%, 110px); aspect-ratio: 1; border-radius: 20px; border: 5px solid var(--ink); background: var(--snow); padding: 0; overflow: hidden; display: grid; place-items: center; }
+.toy .open img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.toy .open svg { width: 62%; height: 62%; }
+.toy.empty .open { border-style: dashed; border-color: var(--mist); color: var(--mist); }
+.count { display: grid; grid-template-columns: repeat(10, 7px); gap: 3px; min-height: 17px; }
+.count i { width: 7px; height: 7px; border-radius: 50%; background: var(--mist); }
+.count i.on { background: var(--pine); }
+.toy .tools { display: flex; justify-content: center; gap: 10px; width: 100%; }
+.small { flex: 0 1 54px; min-width: 0; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: var(--snow); display: grid; place-items: center; padding: 0; touch-action: none; }
+.small svg { width: 60%; height: 60%; pointer-events: none; }
+.small.cam { background: var(--sun); }
+.small.cam.held { background: var(--pink); }
+.small.rec i { width: 46%; aspect-ratio: 1; border-radius: 50%; background: #D0342C; pointer-events: none; }
+.small.rec.held { background: #D0342C; }
+.small.rec.held i { background: var(--snow); border-radius: 5px; }
+.small.rec.has { border-color: #2E8B57; }
+.toy input { width: 100%; border: 0; border-bottom: 1px solid var(--mist); background: transparent; font: 600 14px var(--f-sans); color: var(--ink); text-align: center; padding: 3px 2px; -webkit-user-select: text; user-select: text; }
+.toy input::placeholder { color: var(--mist); font-weight: 400; }
+.add { min-height: 150px; place-content: center; border-style: dashed; cursor: pointer; color: var(--muted); }
+.add svg { width: 64px; height: 64px; }
+
+/* ---------- the pictures he learned from ---------- */
+
+.tray { position: fixed; inset: 80px 0 34px; background: var(--snow); display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+.tray[hidden] { display: none; }
+.tray-bar { display: flex; justify-content: space-between; padding: 14px 20px; }
+.tray-bar button { position: relative; overflow: hidden; width: 64px; height: 64px; border-radius: 12px; border: 3px solid var(--ink); background: var(--snow); display: grid; place-items: center; padding: 0; touch-action: none; }
+.tray-bar svg { position: relative; width: 38px; height: 38px; }
+#tray-bin::before { content: ""; position: absolute; inset: 0; background: #D0342C; transform: translateY(100%); }
+#tray-bin.held::before { transform: translateY(0); transition: transform 1.5s linear; }
+.tray-pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; padding: 4px 20px 20px; overflow: auto; align-content: start; }
+.tray-pictures button { position: relative; aspect-ratio: 1; border-radius: 14px; border: 4px solid var(--ink); padding: 0; overflow: hidden; background: var(--sunken); }
+.tray-pictures img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tray-pictures .bin { position: absolute; inset: 0; display: none; place-items: center; background: rgba(208, 52, 44, 0.75); color: var(--snow); }
+.tray-pictures .bin svg { width: 55%; height: 55%; }
+.tray-pictures .ask { animation: shake 0.35s; }
+.tray-pictures .ask .bin { display: grid; }
+@keyframes shake { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+.status {
+  padding: 8px 16px;
+  border-top: 1px solid var(--mist);
+  font-family: var(--f-mono);
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 34px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.status.warn { color: var(--ember); }
+
+
+@media (max-width: 900px) {
+  .stage { grid-template-columns: 1fr; padding: 14px; }
+  .toys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guess { grid-template-columns: 96px minmax(0, 1fr) auto; }
+  .face { width: 96px; height: 96px; }
+  #link-text { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tray-pictures .ask { animation: none; } }
