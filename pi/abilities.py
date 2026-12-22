@@ -98,7 +98,7 @@ class ArmMoves:
             await asyncio.sleep(ARM_PAUSE)
 
 
-def add_abilities(actions, bridge, head, sound, voice):
+def add_abilities(actions, bridge, head, sound, voice, teach=None):
     moves, arm = HeadMoves(bridge, head), ArmMoves(bridge)
 
     def faces():
@@ -142,6 +142,11 @@ def add_abilities(actions, bridge, head, sound, voice):
     actions.add_many(sounds)
     actions.add_many(head_moves)
     actions.add_many(arm_moves)
+    if teach:
+        actions.add_many(lambda: [
+            ('spielzeug:ansehen', 'schaut an, was das Kind vor das Auge hält, und sagt, welches Spielzeug es ist',
+             teach.what_is_this)] if any(t['pictures'] for t in teach.toys) else [])
+        voice.facts.append(teach.facts)
     actions.add('stopp', 'hält sofort an und hört mit allem auf', lambda: None)   # voice.py does the stopping
 
     actions.on_hold.append(sound.silence)

@@ -79,7 +79,7 @@ Port 8080, because `eye_stream.py` (mission 3) uses 8000. Both can run at the sa
 
 ## MaRobo's eye (missions 3 and 4)
 
-`eye_stream.py` streams the camera to <http://marobo.local:8000> as a mirror image and looks for faces in it. Nothing is recorded or saved. Both pages have no text.
+`eye_stream.py` streams the camera to <http://marobo.local:8000> as a mirror image and looks for faces in it. Nothing is recorded or saved, except the pictures she takes in the teach game. Both pages have no text.
 
 | Address | Mission | What she does there |
 |---|---|---|
@@ -91,7 +91,7 @@ The round yellow button at the bottom left of each page leads to the other one.
 Install it as a service that starts at boot, from the Mac in the repo folder. Run the same two lines again after every update of `pi/`:
 
 ```
-scp -r pi marobo:~/marobo/
+scp -r pi site marobo:~/marobo/
 ssh -t marobo 'cd ~/marobo/pi && chmod +x install-eye.sh && ./install-eye.sh'
 ```
 
@@ -149,6 +149,36 @@ python3 pi/tests/fake_eye.py photo.jpg
 ```
 
 Then open <http://localhost:8000/find>. `python3 pi/face_finder.py photo.jpg out.jpg` runs the detector on one photo, and `python3 pi/tests/test_face_finder.py` runs the checks.
+
+## Teach him your toys (mission 7)
+
+<http://marobo.local:8080/toys.html>. No text she has to read. The page comes from the bridge, the learning runs in the eye service next to the camera (`toys.py`).
+
+Tried in a browser with a pretend camera that showed real photos of things in a hand. Not tried with the Pi's camera and real toys.
+
+| Part of the page | What it does |
+|---|---|
+| Picture with the yellow square | What he sees. He looks only at the square, about 15 cm wide at 35 cm from the eye |
+| Big round picture and five dots | What he thinks it is, and how sure he is. A question mark: he does not know it |
+| Loudspeaker | He says the name aloud when he recognises a toy |
+| Card with the hand | The empty place. Take ten pictures without a toy first, with an empty hand in some of them |
+| Plus | A new toy, eight at most |
+| Yellow camera button | Hold it and turn the toy: three pictures a second, 40 at most. The small dots count to 20 |
+| Red dot | Hold it and say the name. If the brain on the Mac mini is there, it writes the name down as well |
+| The toy's picture | Opens the pictures he learned from. Tap one twice to throw it out. Hold the bin to forget the whole toy |
+
+How it works stands at the top of `toys.py`. In short: a finished network turns each picture into 1280 numbers, and he compares new numbers with those of her pictures. Nothing is trained, so a new picture counts at once.
+
+What to expect, from 960 photos of eight things in a hand, taken in six rooms (data set CORe50), taught in one room and tested in the others:
+
+- Five things with 20 pictures each: the right one came first in 95 of 100 looks. With 5 pictures each: 92.
+- Shown a thing he was never taught, he claimed to know it in about 2 of 10 single looks. The page averages six looks, which helps.
+- He goes by the whole square, so a wall that is in all pictures of one toy becomes part of that toy. That is a good way to fool him, and new pictures in another place repair it.
+- Two toys of the same shape and colour are hard.
+
+Controller and voice: "Was ist das?" makes him look and answer. Her toys are kept in `~/marobo/data/toys`, the recorded names in `~/marobo/data/sounds`. These are the only camera pictures that are saved, and they never leave the Pi. Her face can be in one if she holds a toy in front of it.
+
+Checks: `python3 pi/tests/test_toys.py`.
 
 ## MaRobo's head (mission 5)
 

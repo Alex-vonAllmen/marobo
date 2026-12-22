@@ -285,6 +285,8 @@ class Voice:
             del self.memory[:-6]
             self.last_turn = time.monotonic()
             self.set_phase('speaking')
+            if any(a.split(':')[0] in SPEAKS_ITSELF for a in doing):
+                answer = ''              # he has to look first, then he says what it is
             # he says it and does it at the same time; sounds wait until he has finished talking
             noisy = [a for a in doing if a.split(':')[0] in LOUD]
             silent = [a for a in doing if a not in noisy]
@@ -372,6 +374,7 @@ class Voice:
 
 
 LOUD = ('geraeusch', 'programm', 'spielzeug')
+SPEAKS_ITSELF = ('spielzeug',)
 
 
 class BrainTrouble(Exception):

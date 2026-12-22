@@ -19,6 +19,7 @@ line for the pages and its own addresses under /api:
     head.py    her faces, following a face, the game controller      #HEAD {...}
     sound.py   her six sounds, playing and recording                 #SOUND {...}
     voice.py   listening and answering, with the brain at home       #VOICE {...}
+    teach.py   her toys; the eye service does the learning           /api/toys
 
 What MaRobo can do is one list, actions.py. abilities.py fills it.
 
@@ -296,13 +297,15 @@ def main():
     from actions import Actions
     from head import Head
     from sound import Sound
+    from teach import Teach
     from voice import Voice
     actions = Actions()
     bridge.head = head = Head(bridge, data, args.eye, use_gamepad=not args.no_gamepad)
     sound = Sound(bridge, data)
     voice = Voice(bridge, data, sound, actions)
-    bridge.parts = [head, sound, voice]
-    add_abilities(actions, bridge, head, sound, voice)
+    teach = Teach(bridge, data, args.eye, sound, voice)
+    bridge.parts = [head, sound, voice, teach]
+    add_abilities(actions, bridge, head, sound, voice, teach)
     threading.Thread(target=bridge.serial_thread, daemon=True).start()
 
     app = web.Application(client_max_size=1024 ** 2, middlewares=[only_our_pages])
