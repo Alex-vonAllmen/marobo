@@ -10,7 +10,7 @@ their limits (firmware/README.md); this file decides where the head should go.
              /faces) and turns the head so that the biggest face stays in the
              middle of the picture. Only face positions arrive here, no picture.
   Controller Buttons play the faces and sounds, one is held for talking, the left stick
-             turns the head (gamepad.py). Other parts add what a button can do with
+             turns the head (gamepad.py), or the right one when he can drive (drive.py). Other parts add what a button can do with
              add_button().
 
 Pages talk to it in two ways:
@@ -127,6 +127,7 @@ class Head:
         self.jobs = {}                   # what the other parts do on a button: name -> (down, up)
         self.on_rest = []                # what else ends when she presses the rest button
         self.held = set()                # jobs whose button is down
+        self.right_stick = False         # True when the left stick is for driving
         self.gamepad = None
         if use_gamepad:
             self.gamepad = Gamepad(
@@ -374,10 +375,10 @@ class Head:
             self.relax()
 
     async def stick_loop(self):
-        """The left stick turns the head while it is not following."""
+        """The left stick turns the head while it is not following. When he can drive, the right one does."""
         while True:
             await asyncio.sleep(0.1)
-            x, y = self.gamepad.stick
+            x, y = self.gamepad.stick2 if self.right_stick else self.gamepad.stick
             if (x or y) and not self.follow and self.bridge.ready and self.awake:
                 self.turn = self.clamp(0, self.turn + x * STICK_ACROSS * self.settings['follow']['turn'])
                 self.nod = self.clamp(1, self.nod - y * STICK_DOWN * (self.settings['follow']['nod'] or 1))

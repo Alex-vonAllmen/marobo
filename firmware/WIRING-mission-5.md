@@ -5,7 +5,7 @@ Drawing: [wiring on the desk for mission 5](../site/files/marobo-wiring-mission-
 | | |
 |---|---|
 | Scope | Arduino Uno, PCA9685 servo driver, five head servos, on the desk stand. The arm and knob from mission 2 stay as they are. Not the robot |
-| Firmware | `firmware/marobo-uno/marobo-uno.ino`, version 0.2.0 |
+| Firmware | `firmware/marobo-uno/marobo-uno.ino`, version 0.2.0 or newer |
 | Revision | A, 14 December 2026 |
 | Status | Written from the data sheets before the head exists. Not wired and not tested. Check the pin names against the print on your board |
 
@@ -99,7 +99,7 @@ The known risk of this mission: in the first version of the original design the 
 
 ## 8. Bring-up
 
-With the Uno on the Pi, sketch 0.2.0 flashed:
+With the Uno on the Pi, sketch 0.2.0 or newer flashed:
 
 1. Plug in USB only. Open <http://marobo.local:8080/head.html>. The line at the bottom must not say "finds no servo driver". If it does, check W10 to W13.
 2. Plug in PS1. Nothing moves: the servos get no signal yet.

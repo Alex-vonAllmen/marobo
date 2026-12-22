@@ -197,6 +197,7 @@
       previousStatement: null,
       nextStatement: null,
       style: 'arm_blocks',
+      extensions: ['marobo_sides'],
       tooltip: 'Arm up'
     },
     {
@@ -206,6 +207,7 @@
       previousStatement: null,
       nextStatement: null,
       style: 'arm_blocks',
+      extensions: ['marobo_sides'],
       tooltip: 'Arm down'
     },
     {
@@ -290,6 +292,34 @@
     .appendField(picture(ICON.eyeOpen, 48, 'when he sees')).appendField(new Blockly.FieldDropdown(seenOptions), 'WHAT'),
   'Each time he sees this, he does the blocks underneath. The program stays awake until she presses stop', true);
 
+  // Driving. In the toolbox only when MaRobo has his tracks.
+  const DOTS = [[dots(1, 22), '1'], [dots(2, 22), '2'], [dots(3, 22), '3']];
+  const WAYS = [
+    [{ src: drawing(L('M32 56V10M14 28l18-18 18 18'), 48), width: 48, height: 48, alt: 'forwards' }, 'forward'],
+    [{ src: drawing(L('M32 8v46M14 36l18 18 18-18'), 48), width: 48, height: 48, alt: 'backwards' }, 'back']];
+  const TURNS = [
+    [{ src: drawing(L('M52 54V34a18 18 0 0 0-18-18H12M24 4L12 16l12 12'), 48), width: 48, height: 48, alt: 'turn left' }, 'left'],
+    [{ src: drawing(L('M12 54V34a18 18 0 0 1 18-18h22M40 4l12 12-12 12'), 48), width: 48, height: 48, alt: 'turn right' }, 'right']];
+  const TRACKS = drawing(L('M20 8h24a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H20A12 12 0 0 1 8 44V20A12 12 0 0 1 20 8z') + '<circle cx="22" cy="42" r="6"/><circle cx="42" cy="42" r="6"/><circle cx="32" cy="22" r="6"/>', 48);
+  define('marobo_drive', 'drive_blocks', (b) => b.appendDummyInput().appendField(picture(TRACKS, 44, 'drive'))
+    .appendField(new Blockly.FieldDropdown(WAYS), 'WAY').appendField(new Blockly.FieldDropdown(DOTS), 'DOTS'),
+  'Drive: one dot short, three dots long. He stops by himself at a wall and at an edge');
+  define('marobo_turn', 'drive_blocks', (b) => b.appendDummyInput().appendField(picture(TRACKS, 44, 'drive'))
+    .appendField(new Blockly.FieldDropdown(TURNS), 'WAY').appendField(new Blockly.FieldDropdown(DOTS), 'DOTS'),
+  'Turn on the spot: an eighth, a quarter, half a turn');
+
+  // Which arm. The menu shows only when he has two.
+  let twoArms = false;
+  const arms = (left, right) => ({ src: drawing(L('M22 22h20v24H22z') + L('M22 28L8 ' + (left ? '14' : '40'), left ? C.pink : C.mist) + L('M42 28l14 ' + (right ? '-14' : '12'), right ? C.pink : C.mist), 44), width: 44, height: 44 });
+  const SIDES = [[Object.assign(arms(true, true), { alt: 'both arms' }), 'both'],
+    [Object.assign(arms(true, false), { alt: 'the arm on the left' }), 'right'],      // seen from the front, his right arm is on the left
+    [Object.assign(arms(false, true), { alt: 'the arm on the right' }), 'left']];
+  Blockly.Extensions.register('marobo_sides', function () {
+    const field = new Blockly.FieldDropdown(SIDES);
+    this.inputList[0].appendField(field, 'SIDE');
+    field.setVisible(twoArms);
+  });
+
   const theme = Blockly.Theme.defineTheme('marobo', {
     base: Blockly.Themes.Classic,
     blockStyles: {
@@ -300,6 +330,7 @@
       face_blocks:  { colourPrimary: '#8A938E', colourSecondary: '#B3BAB6', colourTertiary: '#5E6762' },
       sound_blocks: { colourPrimary: '#E8893A', colourSecondary: '#F2B07A', colourTertiary: '#A85A17' },
       see_blocks:   { colourPrimary: '#7FB3A6', colourSecondary: '#A9CEC5', colourTertiary: '#4C7D71' },
+      drive_blocks: { colourPrimary: '#F98AA6', colourSecondary: '#FBB4C6', colourTertiary: '#B8284F' },
       when_blocks:  { colourPrimary: '#7FB3A6', colourSecondary: '#A9CEC5', colourTertiary: '#4C7D71', hat: 'cap' }
     },
     componentStyles: {
@@ -411,8 +442,10 @@
     const step = (b) => {
       const v = (name) => b.getFieldValue(name);
       switch (b.type) {
-        case 'marobo_arm_up': return { do: 'arm', up: true };
-        case 'marobo_arm_down': return { do: 'arm', up: false };
+        case 'marobo_arm_up': return { do: 'arm', up: true, side: v('SIDE') };
+        case 'marobo_arm_down': return { do: 'arm', up: false, side: v('SIDE') };
+        case 'marobo_drive': return { do: 'drive', forward: v('WAY') === 'forward', dots: Number(v('DOTS')) };
+        case 'marobo_turn': return { do: 'turn', right: v('WAY') === 'right', dots: Number(v('DOTS')) };
         case 'marobo_face': return { do: 'face', n: Number(v('FACE')) };
         case 'marobo_look': return { do: 'look', where: v('WHERE') };
         case 'marobo_gesture': return { do: 'gesture', yes: v('WHAT') === 'yes' };
@@ -453,8 +486,9 @@
 
     async start() {
       const get = (url) => fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const [state, sound, toys] = await Promise.all([get('api/programs'), get('api/sound'), get('api/toys')]);
+      const [state, sound, toys, drive] = await Promise.all([get('api/programs'), get('api/sound'), get('api/toys'), get('api/drive')]);
       if (!state) return;
+      if (drive && (drive.body === 'ROBOT' || drive.body === 'BENCH')) this.grow();
       if (sound) mySounds = sound.sounds;
       if (toys) myToys = toys.toys.filter((t) => t.id !== 't0' && t.pictures.length);
       this.list = state.places;
@@ -470,6 +504,15 @@
         await this.keep();
       }
       this.draw();
+    },
+
+    // He has tracks and two arms: more blocks.
+    grow() {
+      twoArms = true;
+      const at = toolbox.contents.findIndex((b) => b.type === 'marobo_face');
+      toolbox.contents.splice(at, 0, { kind: 'block', type: 'marobo_drive' }, { kind: 'block', type: 'marobo_turn' });
+      workspace.updateToolbox(toolbox);
+      document.body.classList.add('robot');
     },
 
     put(blocks) {

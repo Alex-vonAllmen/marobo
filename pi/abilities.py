@@ -86,22 +86,36 @@ class HeadMoves:
 
 
 class ArmMoves:
-    """The arm on the desk stand."""
+    """The arm on the desk stand, or both arms of the robot."""
 
-    def __init__(self, bridge):
+    def __init__(self, bridge, drive=None):
         self.bridge = bridge
+        self.drive = drive
 
-    async def move(self, up):
-        await self.bridge.ask('UP' if up else 'DOWN', r'DONE \d')
+    def two(self):
+        return bool(self.drive and self.drive.body in ('BENCH', 'ROBOT'))
+
+    async def move(self, up, side='both'):
+        word = 'UP' if up else 'DOWN'
+        if not self.two():                                  # on the desk there is only one
+            await self.bridge.ask(word, r'DONE \d')
+            return
+        names = {'left': ['ARML'], 'right': ['ARMR']}.get(side, ['ARML', 'ARMR'])
+        await asyncio.gather(*(self.bridge.ask('%s %s' % (n, word), r'DONE %s ' % n) for n in names))
 
     async def wave(self):
         for up in (True, False, True, False):
-            await self.move(up)
+            await self.move(up, 'right')
             await asyncio.sleep(ARM_PAUSE)
 
+    async def hug(self):
+        await self.move(True)
+        await asyncio.sleep(1.2)
+        await self.move(False)
 
-def add_abilities(actions, bridge, head, sound, voice, teach=None, programs=None):
-    moves, arm = HeadMoves(bridge, head), ArmMoves(bridge)
+
+def add_abilities(actions, bridge, head, sound, voice, teach=None, programs=None, drive=None):
+    moves, arm = HeadMoves(bridge, head), ArmMoves(bridge, drive)
 
     def faces():
         if not moves.ready():
@@ -136,6 +150,11 @@ def add_abilities(actions, bridge, head, sound, voice, teach=None, programs=None
     def arm_moves():
         if not bridge.ready:
             return []
+        if arm.two():
+            return [('arm:winken', 'winkt mit einem Arm', arm.wave),
+                    ('arm:umarmen', 'hebt beide Arme für eine Umarmung', arm.hug),
+                    ('arm:hoch', 'hebt beide Arme', lambda: arm.move(True)),
+                    ('arm:runter', 'senkt beide Arme', lambda: arm.move(False))]
         return [('arm:winken', 'winkt mit dem Arm', arm.wave),
                 ('arm:hoch', 'hebt den Arm', lambda: arm.move(True)),
                 ('arm:runter', 'senkt den Arm', lambda: arm.move(False))]
@@ -162,6 +181,36 @@ def add_abilities(actions, bridge, head, sound, voice, teach=None, programs=None
         actions.on_hold.insert(0, programs.stop)
         for n in range(1, 4):
             head.add_button('program%d' % n, lambda n=n: programs.start(n))
+    if drive:
+        async def lost():
+            await voice.speak('Ich sehe dich nicht. Wo bist du?')
+        drive.lost = lost
+
+        def driving():
+            if not drive.can():
+                return []
+            return [('fahre:komm', 'fährt zum Kind hin', lambda: drive.come(lost)),
+                    ('fahre:vor', 'fährt ein Stück vorwärts', lambda: drive.straight(True, 2)),
+                    ('fahre:zurueck', 'fährt ein Stück rückwärts', lambda: drive.straight(False, 1)),
+                    ('fahre:links', 'dreht sich nach links', lambda: drive.turn(False, 2)),
+                    ('fahre:rechts', 'dreht sich nach rechts', lambda: drive.turn(True, 2)),
+                    ('fahre:drehen', 'dreht sich einmal um sich selbst', drive.spin)]
+
+        def hungry(how):
+            if how == 'EMPTY':
+                actions.hold()
+            bridge.background(voice.speak('Ich habe Hunger. Gibst du mir einen neuen Akku?' if how == 'LOW' else
+                                          'Mein Akku ist leer. Ich gehe gleich aus.'))
+        actions.add_many(driving)
+        actions.on_hold.insert(0, drive.stop)
+        drive.on_battery.append(hungry)
+        if programs:
+            dots = lambda s: s['dots'] if s.get('dots') in (1, 2, 3) and s['dots'] is not True else 1
+            programs.add_step('drive', lambda s: {'forward': s.get('forward') is not False, 'dots': dots(s)},
+                              lambda s: drive.straight(s['forward'], s['dots']), drive.stop)
+            programs.add_step('turn', lambda s: {'right': s.get('right') is True, 'dots': dots(s)},
+                              lambda s: drive.turn(s['right'], s['dots']))
+            drive.on_touch.append(programs.stop)
     actions.add('stopp', 'hält sofort an und hört mit allem auf', lambda: None)   # voice.py does the stopping
 
     actions.on_hold.append(sound.silence)

@@ -13,8 +13,9 @@ With a "sees" script the program stays awake after the start script and waits. O
 runs at a time. What he sees while busy is not saved up.
 
 Steps:
-    arm up | face n | sound n | say text | look where | gesture yes | follow on
+    arm up side | face n | sound n | say text | look where | gesture yes | follow on
     wait ms | wait_for what | repeat times steps | if what steps else
+    drive forward dots | turn right dots                  (from drive.py, 1 to 3 dots)
 "what" is "face" for any face or the number of one of her toys ("t3"). "id" is the block
 on the page, so that it can light up while it runs.
 
@@ -96,7 +97,7 @@ def clean_steps(steps, count, depth=0):
 
 # What each step needs besides its name. Other parts can add steps with add_step().
 STEPS = {
-    'arm': lambda s: {'up': s.get('up') is True},
+    'arm': lambda s: {'up': s.get('up') is True, 'side': s['side'] if s.get('side') in ('left', 'right') else 'both'},
     'face': lambda s: {'n': number(s, 'n', 1, 3)},
     'sound': lambda s: {'n': number(s, 'n', 1, 6)},
     'say': lambda s: {'text': ' '.join(str(s.get('text', '')).split())[:120]},
@@ -345,7 +346,7 @@ class Programs:
     async def step(self, s):
         do = s['do']
         if do == 'arm':
-            await self.arm.move(s['up'])
+            await self.arm.move(s['up'], s['side'])
         elif do == 'face':
             await self.show_face(s['n'])
         elif do == 'sound':

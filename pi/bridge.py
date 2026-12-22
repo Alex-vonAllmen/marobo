@@ -21,12 +21,13 @@ line for the pages and its own addresses under /api:
     voice.py   listening and answering, with the brain at home       #VOICE {...}
     teach.py   her toys; the eye service does the learning           /api/toys
     programs.py  her block programs, kept and run here               #PROG {...}
+    drive.py   driving, and coming to her                            #DRIVE {...}
 
 What MaRobo can do is one list, actions.py. abilities.py fills it.
 
 GET /bridge.json tells the page it is served by the bridge.
 Every line in both directions is logged: journalctl -u marobo-bridge -f
-(LOOK lines, which come many times a second, only with --verbose.)
+(LOOK, DRIVE and DSTATUS lines, which come many times a second, only with --verbose.)
 
 MIT licence, written from scratch for this project.
 """
@@ -70,6 +71,7 @@ class Bridge:
         self.clients = set()
         self.write_lock = threading.Lock()
         self.head = None            # head.Head, set in main()
+        self.drive = None           # drive.Drive, set in main()
         self.parts = []             # head and the other modules
         self.waiting = []           # (pattern, future): who waits for which answer of the Uno
         self.tasks = set()
@@ -124,8 +126,19 @@ class Bridge:
                 future.set_result(line)
             elif line.startswith(('ERR', 'READY')) or line == 'MODE KNOB':     # the knob has taken over
                 future.set_exception(UnoTrouble(line))
-        if self.head:
-            self.head.uno_line(line)
+        for part in (self.head, self.drive):
+            if part:
+                part.uno_line(line)
+
+    def uno_ready(self):
+        for part in (self.head, self.drive):
+            if part:
+                part.uno_ready()
+
+    def uno_gone(self):
+        for part in (self.head, self.drive):
+            if part:
+                part.uno_gone()
 
     # ---- to the browsers
 
@@ -162,8 +175,7 @@ class Bridge:
             threading.Event().wait(BOOT_SECONDS)
             self.ready = True
             self.broadcast(self.status_line())
-            if self.head:
-                self.loop.call_soon_threadsafe(self.head.uno_ready)
+            self.loop.call_soon_threadsafe(self.uno_ready)
             buf = b''
             try:
                 while True:
@@ -177,7 +189,7 @@ class Bridge:
                         raw, buf = buf.split(b'\n', 1)
                         line = raw.decode('ascii', 'replace').strip()
                         if line:
-                            log.info('< %s', line)
+                            log.log(logging.DEBUG if line.startswith('DSTATUS') else logging.INFO, '< %s', line)
                             self.broadcast(line)
                             self.loop.call_soon_threadsafe(self.uno_line, line)
             except (serial.SerialException, OSError) as e:
@@ -190,8 +202,7 @@ class Bridge:
                 except Exception:
                     pass
                 self.broadcast('#BRIDGE UNO-MISSING')
-                if self.head:
-                    self.loop.call_soon_threadsafe(self.head.uno_gone)
+                self.loop.call_soon_threadsafe(self.uno_gone)
                 announced_missing = True
                 threading.Event().wait(1.0)
 
@@ -207,7 +218,7 @@ class Bridge:
             except (serial.SerialException, OSError) as e:
                 log.warning('write failed: %s', e)
                 return False
-        log.log(logging.DEBUG if line.upper().startswith('LOOK') else logging.INFO, '> %s', line)
+        log.log(logging.DEBUG if line.upper().startswith(('LOOK', 'DRIVE', 'DSTATUS')) else logging.INFO, '> %s', line)
         return True
 
 
@@ -277,7 +288,7 @@ def main():
     ap.add_argument('--eye', default='http://127.0.0.1:8000/faces',
                     help='where eye_stream.py tells about faces, for following')
     ap.add_argument('--no-gamepad', action='store_true', help='do not look for a game controller')
-    ap.add_argument('--verbose', action='store_true', help='log LOOK lines too')
+    ap.add_argument('--verbose', action='store_true', help='log LOOK, DRIVE and DSTATUS lines too')
     args = ap.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format='%(asctime)s %(message)s')
     for noisy in ('asyncio', 'aiohttp.access', 'aiohttp.server', 'aiohttp.client'):
@@ -294,6 +305,7 @@ def main():
     os.makedirs(data, exist_ok=True)
     from abilities import add_abilities   # here, so that the event loop exists
     from actions import Actions
+    from drive import Drive
     from head import Head
     from programs import Programs
     from sound import Sound
@@ -305,8 +317,9 @@ def main():
     voice = Voice(bridge, data, sound, actions)
     teach = Teach(bridge, data, args.eye, sound, voice)
     programs = Programs(bridge, data, args.eye, head, sound, voice)
-    bridge.parts = [head, sound, voice, teach, programs]
-    add_abilities(actions, bridge, head, sound, voice, teach, programs)
+    bridge.drive = drive = Drive(bridge, data, args.eye, head)
+    bridge.parts = [head, sound, voice, teach, programs, drive]
+    add_abilities(actions, bridge, head, sound, voice, teach, programs, drive)
     threading.Thread(target=bridge.serial_thread, daemon=True).start()
 
     app = web.Application(client_max_size=1024 ** 2, middlewares=[only_our_pages])

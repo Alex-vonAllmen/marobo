@@ -187,7 +187,7 @@ Not run on the real head yet: the head is not built. Everything here was tried w
 ### Set up
 
 1. Wire the servo driver: `firmware/WIRING-mission-5.md`.
-2. Flash sketch 0.2.0 (see "Flash the Uno without unplugging it").
+2. Flash the sketch, 0.2.0 or newer (see "Flash the Uno without unplugging it").
 3. From the Mac, in the repo folder. `install.sh` runs again because of the new package and group:
 
 ```
@@ -260,7 +260,8 @@ After that it connects by itself when it is switched on. The bridge finds it wit
 | L (upper left shoulder) | Hold it and speak |
 | R, L2, R2 | Her programs 1, 2 and 3 |
 | Cross: up, right, down, left | Her sounds 1 to 4 |
-| Left stick | Turns and nods the head while following is off |
+| Left stick | Turns and nods the head while following is off. With motors: drives |
+| Right stick | With motors: the head |
 
 Coloured stickers on Y, X and A make the buttons match the faces on the page.
 
@@ -296,6 +297,37 @@ Bluetooth and 2.4 GHz Wi-Fi share one radio on the Pi. If the controller lags, p
 
 Try it without the hardware, on the Mac: `firmware/sim/README.md` has a pretend Uno for the bridge. `python3 pi/tests/test_head.py` checks the faces, the following and the button handling without any hardware.
 
+## Driving (missions 9 to 13)
+
+<http://marobo.local:8080/drive.html>, or the left stick of the controller. Needs sketch 0.3.0 on the Uno and the motors. Nothing of this has run on real motors yet. Before the first drive: `firmware/README.md`, "Driving", with the order of work and the tests.
+
+| Part of the page | What it does |
+|---|---|
+| Yellow pad with the pink knob | Drag it to drive, let go to stop |
+| Robot from above | A red wall or a red edge lights up when the Uno has stopped him |
+| Red square | Stop. Also ends a running program |
+| Pink button | He turns until he sees a face and drives to it |
+| "For adults" | What the Uno is built into, top speed, distance to a wall, measuring the floor, the time for a quarter turn, and what the sensors see |
+
+As soon as the Uno is set to the bench or the robot, three things change by themselves: the left stick drives and the right stick moves the head, the block editor gets blocks for driving, turning and for each arm, and he understands "Komm zu mir!", "Fahr zurück", "Dreh dich" and "Umarme mich".
+
+Who stops him, from the inside out:
+
+1. The Uno: wall, edge, dead sensor, blocked motor, silence of the Pi.
+2. The Pi: a controller that disconnects, a controller that has said nothing for three seconds, a page that closes, B, the talk button, "Stopp", and the end of a program.
+
+Three seconds, because Bluetooth can take up to 20 seconds to notice that a controller is gone. The price: a stick that is held perfectly still counts as gone after three seconds. Moving it a little drives on. The number is `STICK_SILENT` in `drive.py`.
+
+"Komm zu mir!" uses the camera only. It needs light and her face, and it ends when the face fills a fifth of the picture or the front sensor sees something. The numbers at the top of `drive.py` are guesses until he has tracks.
+
+When the battery is low he says that he is hungry.
+
+Checks: `python3 pi/tests/test_drive.py`. Try it without the robot: `python3 firmware/sim/fake_uno.py --robot 1 --wall 900`, see `firmware/sim/README.md`.
+
+### Before the battery goes in: the card
+
+The wiring for the robot cuts the power without warning, and the plan was to run the Pi with a read-only card for that. Her faces, sounds, toys and programs are in `~/marobo/data` and have to stay writable. Files there are written so that a cut leaves the old or the new version, never half of one (`store.py`). For the robot, put `data` on a small partition or USB stick of its own and make only the rest read-only. That is not done yet.
+
 ## Her block programs (missions 2, 5 and 11)
 
 <http://marobo.local:8080/blocks.html>. Opened from the Pi, the page only builds the program. The Pi keeps it and runs it (`programs.py`). A program therefore goes on when the page is closed or the tablet sleeps. It ends with the stop button, with B on the controller, when somebody starts to talk with him, or after ten minutes.
@@ -318,6 +350,7 @@ Tried in a browser with a pretend Uno and a pretend camera. Not tried with the r
 | Teal eye with a round top | Each time he sees this: a face, or one of the toys she taught him. The program then stays awake until she stops it |
 | Teal hourglass with eye | Wait until he sees this |
 | Teal eye with two mouths | If he sees it now, the upper blocks. If not, the lower ones |
+| Pink tracks | Drive, or turn on the spot. One dot short, three dots long. Only with motors |
 
 New toys and sounds appear in the menus when the page is loaded again.
 
@@ -382,6 +415,6 @@ Try it without the hardware: `python3 pi/tests/test_voice.py`.
 
 ## Network
 
-The bridge has no password. Anyone on the home network can open the pages, move the arm and the head and use the microphone while a button on the page is held. Websites from elsewhere that are open in a browser at home cannot: the bridge accepts only its own pages. Do not forward port 8080 to the internet.
+The bridge has no password. Anyone on the home network can open the pages, drive him, move the arms and the head and use the microphone while a button on the page is held. Websites from elsewhere that are open in a browser at home cannot: the bridge accepts only its own pages. Do not forward port 8080 to the internet.
 
 MIT licence, written from scratch for this project.

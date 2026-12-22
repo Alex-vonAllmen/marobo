@@ -74,6 +74,7 @@ class Gamepad(threading.Thread):
         self.prefer = prefer
         self.stick = (0.0, 0.0)
         self.stick2 = (0.0, 0.0)
+        self.last_event = 0.0         # when the controller last said anything
         self.name = None
 
     def run(self):
@@ -122,6 +123,7 @@ class Gamepad(threading.Thread):
         values = {a: 0.0 for a in (ecodes.ABS_X, ecodes.ABS_Y) + right}
         down = {}                             # axis -> name of the pretend button that is pressed
         for event in dev.read_loop():
+            self.last_event = time.monotonic()
             if event.type == ecodes.EV_KEY and event.value in (0, 1):
                 names = button_names(event.code)
                 if names:

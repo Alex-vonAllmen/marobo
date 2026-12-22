@@ -21,6 +21,15 @@ int pcaCounts[16];
 int pcaPrescale = -1;
 long pcaWrites = 0;
 int armDegrees = -1;
+bool armAttached = false;
+int pinModes[20], pinLevels[20], pinPwm[20];
+int currentRaw[2] = {0, 0};
+bool shieldOn = false;
+int batteryRaw = 0;
+bool muxConnected = false;
+int muxChannel = -1;
+Eye eye[2] = {{true, false, 8190}, {true, false, 60}};
+long dogMs = -1;
 uint8_t eeprom[1024];
 std::deque<char> toSketch;
 std::string fromSketch;
@@ -35,6 +44,10 @@ EEPROMClass EEPROM;
 TwoWire Wire;
 
 uint8_t TwoWire::endTransmission() {
+  if (address == 0x71 && sim::muxConnected) {
+    if (length) sim::muxChannel = buffer[0] == 1 ? 0 : buffer[0] == 2 ? 1 : -1;
+    return 0;
+  }
   if (!sim::pcaConnected || address != 0x40) return 2;   // nobody answers
   if (length < 2) return 0;
   uint8_t reg = buffer[0];
@@ -61,6 +74,11 @@ static void powerOn() {
   // a real Uno starts with these zeroed; the simulator has to do it by hand
   mode = MODE_KNOB; lineLen = 0; lineOverflow = false; announceDone = false;
   takeoverPending = false; lastKnobMs = lastStepMs = lastHeadMs = 0; pcaFound = false;
+  body = DESK; why = FREE; cap = CAP_DEFAULT; wallMm = WALL_DEFAULT; floorMm = 0;
+  for (int m = 0; m < 2; m++) { wish[m] = speedNow[m] = 0; overMs[m] = 0; eyeRuns[m] = eyeOk[m] = false; eyeMm[m] = -1; }
+  lastTickMs = lastDriveMs = eyeTryMs = eyeAskMs = batteryMs = batterySaidMs = 0; batteryMv = 0; batterySaid = false;
+  sim::armAttached = false; sim::muxChannel = -1;
+  for (int i = 0; i < 20; i++) sim::pinModes[i] = INPUT, sim::pinLevels[i] = LOW, sim::pinPwm[i] = 0;
   setup();
 }
 
@@ -104,13 +122,216 @@ static bool near(double a, double b, double by) { return std::fabs(a - b) <= by;
 
 // -------------------------------------------------------------------- tests
 
+// Repeats a DRIVE line ten times a second, as the Pi does. Returns what the sketch said.
+static std::string drive(int left, int right, unsigned long ms) {
+  std::string said;
+  std::string cmd = "DRIVE " + std::to_string(left) + " " + std::to_string(right);
+  for (unsigned long t = 0; t < ms; t += 100) {
+    std::string one = say(cmd.c_str(), 100);
+    if (!one.empty()) said += (said.empty() ? "" : " | ") + one;
+  }
+  return said;
+}
+static bool standing() { return sim::pinPwm[3] == 0 && sim::pinPwm[11] == 0 && sim::pinLevels[9] == HIGH && sim::pinLevels[8] == HIGH; }
+
+static void drivingTests() {
+  memset(sim::eeprom, 0xFF, sizeof sim::eeprom);
+  sim::pcaConnected = true;
+  sim::muxConnected = false;
+  sim::shieldOn = false;
+  sim::knobRaw = 512;
+  sim::batteryRaw = 0;
+
+  // ---- on the desk there are no motors, and nothing touches their pins
+  powerOn();
+  expectSaid("BODY", "BODY DESK");
+  expectSaid("DRIVE 100 100", "ERR no motors here (BODY DESK)");
+  expectSaid("STOP", "OK STOP");
+  expect(sim::pinModes[3] == INPUT && sim::pinModes[12] == INPUT && sim::armAttached, "desk: shield pins untouched, arm on");
+  expectSaid("ARML UP", "ERR the desk arm is ARM, UP and DOWN. For two arms: BODY ROBOT");
+  expectSaid("BODY CAR", "ERR BODY is DESK, ROBOT or BENCH");
+
+  // ---- bench: a track in the air, no sensors
+  sim::shieldOn = true;
+  expectSaid("BODY BENCH", "OK BODY BENCH");
+  expect(!sim::armAttached && sim::pinModes[9] == OUTPUT && standing(), "bench: arm pin is a brake now, motors stand");
+  expectSaid("UP", "ERR no desk arm here, use ARML and ARMR (BODY ROBOT)");
+  expect(drive(255, 255, 200).empty(), "drives on the bench without sensors");
+  int slow = sim::pinPwm[3];
+  expect(slow > LEAST_PWM && slow < 90, "starts slowly", std::to_string(slow));
+  drive(255, 255, 1500);
+  expect(sim::pinPwm[3] == CAP_DEFAULT && sim::pinPwm[11] == CAP_DEFAULT && sim::pinLevels[12] == HIGH && sim::pinLevels[9] == LOW,
+         "full wish is the cap, not more", std::to_string(sim::pinPwm[3]));
+  expect(drive(-255, 255, 1500).empty() && sim::pinLevels[12] == LOW && sim::pinLevels[13] == HIGH, "turns on the spot");
+  expectSaid("STOP", "OK STOP", 1);
+  expect(standing(), "STOP stops at once, with the brakes on");
+
+  // ---- the Pi goes silent
+  drive(200, 200, 1000);
+  expect(!standing(), "drives");
+  expect(say("", 250).empty() && !standing(), "a short pause does not matter");
+  expect(say("PING", 200) == "PONG MAROBO-UNO 0.3.0 | STOPPED SILENT", "other lines do not count as driving");
+  expect(standing(), "stands when the Pi is silent");
+  expect(drive(200, 200, 300) == "CLEAR", "drives again when the Pi is back");
+
+  // ---- a blocked motor
+  sim::currentRaw[1] = 700;
+  expect(drive(200, 200, 200).empty(), "a moment of high current is normal");
+  expect(drive(200, 200, 500) == "STOPPED BLOCKED" && standing(), "a blocked motor stops both");
+  sim::currentRaw[1] = 100;
+  expect(drive(200, 200, 500).empty() && standing(), "and stays off while she keeps pushing");
+  expect(drive(0, 0, 100) == "CLEAR", "until she lets go");
+  expect(drive(200, 200, 300).empty() && !standing(), "then he drives again");
+  expectSaid("STOP", "OK STOP");
+
+  // ---- bench is forgotten at the next start
+  powerOn();
+  expectSaid("BODY", "BODY DESK");
+
+  // ---- robot: not one step forward without sensors and floor
+  expectSaid("BODY ROBOT", "OK BODY ROBOT");
+  expect(drive(200, 200, 300) == "STOPPED SENSOR" && standing(), "no sensors, no driving");
+  expect(drive(-200, -200, 300) == "CLEAR" && !standing(), "backwards works without sensors");
+  expect(drive(-255, -255, 1500).empty() && sim::pinPwm[3] < 90, "backwards is slow", std::to_string(sim::pinPwm[3]));
+  expectSaid("FLOOR", "ERR he has to stand on the floor with a working floor sensor");
+  expectSaid("STOP", "OK STOP");
+  sim::muxConnected = true;
+  sim::eye[0] = {true, false, 8190};
+  sim::eye[1] = {true, false, 60};
+  say("", 5000);                                      // found while he stands
+  expectSaid("DSTATUS", "DSTATUS ROBOT 0 0 8190 60 0 FREE");
+  expect(drive(200, 200, 300) == "STOPPED FLOOR" && standing(), "the floor was never measured");
+  expectSaid("STOP", "OK STOP");
+  expectSaid("FLOOR", "OK FLOOR 60");
+  expectSaid("SAFE", "SAFE 130 300 60");
+  expect(drive(200, 200, 1000) == "CLEAR" && !standing(), "now he drives");
+
+  // ---- a wall
+  sim::eye[0].mm = 310;
+  expect(drive(200, 200, 300).empty() && !standing(), "310 mm is far enough");
+  sim::eye[0].mm = 290;
+  sim::fromSketch.clear();
+  for (const char* c = "DRIVE 200 200\n"; *c; c++) sim::toSketch.push_back(*c);
+  unsigned long t0 = sim::nowMs;
+  while (!standing() && sim::nowMs - t0 < 500) run(1);
+  expect(sim::nowMs - t0 <= 75, "a wall stops him within 75 ms", std::to_string(sim::nowMs - t0));
+  expect(sim::fromSketch.find("STOPPED WALL") != std::string::npos, "and he says why", sim::fromSketch);
+  expect(drive(200, 200, 500).empty() && standing(), "pushing on does not help, and he says it only once");
+  sim::eye[0].mm = 330;
+  expect(drive(200, 200, 300).empty() && standing(), "not free again at the same spot");
+  expect(drive(-150, 150, 300) == "CLEAR" && !standing(), "turning away works");
+  drive(0, 0, 500);
+  sim::eye[0].mm = 200;
+  expect(drive(100, 100, 200) == "STOPPED WALL", "wall again");
+  expect(drive(-150, -150, 300) == "CLEAR" && !standing(), "backing away works");
+  sim::eye[0].mm = 8190;
+  drive(0, 0, 500);
+
+  // ---- an edge
+  drive(200, 200, 1000);
+  sim::eye[1].mm = 95;
+  expect(drive(200, 200, 300).empty(), "a carpet edge is not a step");
+  sim::eye[1].mm = 260;
+  expect(drive(200, 200, 300) == "STOPPED EDGE" && standing(), "an edge stops him");
+  expect(drive(-200, 200, 300).empty() && standing(), "no turning at an edge: a track could go over it");
+  expect(drive(-200, -200, 300) == "CLEAR" && !standing(), "only straight back");
+  sim::eye[1].mm = 60;
+  drive(0, 0, 500);
+  sim::eye[1].mm = 8190;                              // so deep that nothing comes back
+  expect(drive(200, 200, 300) == "STOPPED EDGE", "a deep edge as well");
+  sim::eye[1].mm = 60;
+  drive(-100, -100, 200);
+  drive(0, 0, 500);
+
+  // ---- still rolling when the wish has already changed
+  drive(255, 255, 1500);
+  sim::eye[0].mm = 150;
+  expect(drive(0, 0, 100) == "STOPPED WALL" && standing(), "stops hard at a wall even while slowing down");
+  sim::eye[0].mm = 8190;
+  drive(-50, -50, 100);
+  drive(0, 0, 300);
+
+  // ---- a sensor that dies on the way
+  drive(200, 200, 500);
+  sim::eye[1].silent = true;
+  std::string dead = drive(200, 200, 600);
+  expect(dead == "STOPPED SENSOR" && standing(), "a silent sensor stops him", dead);
+  expect(say("DSTATUS").find(" 8190 -1 ") != std::string::npos, "DSTATUS shows which one", say("DSTATUS"));
+  sim::eye[1].silent = false;
+  drive(0, 0, 100);
+  say("", 5000);
+  expect(drive(200, 200, 300) == "CLEAR", "it is found again while he stands");
+  expectSaid("STOP", "OK STOP");
+  sim::muxConnected = false;                          // the whole multiplexer comes off
+  expect(drive(200, 200, 600) == "STOPPED SENSOR", "no multiplexer, no driving");
+  expectSaid("STOP", "OK STOP");
+  sim::muxConnected = true;
+
+  // ---- settings survive a reset, limits of the head as well
+  expectSaid("CAP 100", "OK CAP 100");
+  expectSaid("CAP 300", "ERR CAP needs 60 to 255");
+  expectSaid("WALL 450", "OK WALL 450");
+  expectSaid("WALL 5", "ERR WALL needs 100 to 1000 mm");
+  expectSaid("DRIVE 1", "ERR DRIVE needs 2 numbers, -255 to 255");
+  powerOn();
+  expect(standing() && !sim::armAttached, "after a reset the motors stand, and D9 stays a brake");
+  expectSaid("SAFE", "SAFE 100 450 60");
+  expectSaid("BODY", "BODY ROBOT");
+  sim::knobRaw = 1000;
+  expect(say("", 700).empty(), "there is no knob on the robot");
+
+  // ---- two arms
+  expectSaid("LIMIT ARML 20 30 150", "OK LIMIT ARML 20 30 150");
+  expectSaid("LIMIT ARMR 40 160 170", "OK LIMIT ARMR 40 160 170");
+  expectSaid("ARML UP", "OK ARML 150");
+  expectSaid("ARMR UP", "OK ARMR 40");                // mirrored: up is the low end
+  expect(say("", 500) == "DONE ARML 150 | DONE ARMR 40", "both arms up");
+  expect(near(degreesOf(5), 150, 0.6) && near(degreesOf(6), 40, 0.6), "on channels 5 and 6");
+  expectSaid("arml down", "OK ARML 30");
+  expectSaid("POSE 90 90 90 90 90 100", "OK POSE 90 90 90 90 90");
+  std::string both = say("", 1200);
+  expect(both == "DONE ARML 30 | DONE POSE" || both == "DONE POSE | DONE ARML 30", "an arm and a face together", both);
+  expectSaid("RELAX", "OK RELAX");
+  expect(sim::pcaCounts[5] == -1 && sim::pcaCounts[6] == -1, "RELAX lets the arms go as well");
+
+  // ---- limits that sketch 0.2.0 has stored
+  memset(sim::eeprom, 0xFF, sizeof sim::eeprom);
+  const uint8_t old[19] = {'M', 'H', 1, 40, 95, 140, 70, 90, 110, 60, 80, 100, 50, 90, 130, 55, 92, 131, 0};
+  uint8_t sum = 0;
+  for (int i = 0; i < 18; i++) { sim::eeprom[i] = old[i]; if (i > 2) sum += old[i]; }
+  sim::eeprom[18] = ~sum;
+  powerOn();
+  expectSaid("LIMITS", "LIMIT HEAD 40 95 140 | LIMIT NECKT 70 90 110 | LIMIT NECKB 60 80 100 | LIMIT EYER 50 90 130 | "
+                       "LIMIT EYEL 55 92 131 | LIMIT ARML 70 90 110 | LIMIT ARMR 70 90 110 | OK LIMITS", 60);
+  expectSaid("LIMIT ARML 60 70 120", "OK LIMIT ARML 60 70 120");
+  powerOn();
+  expect(say("LIMITS", 60).find("LIMIT HEAD 40 95 140") == 0 && say("LIMITS", 60).find("LIMIT ARML 60 70 120") != std::string::npos,
+         "old limits are kept when a new one is stored");
+
+  // ---- the battery
+  expectSaid("BODY ROBOT", "OK BODY ROBOT");
+  sim::batteryRaw = 740;                              // 11.3 V
+  expect(say("", 10000).find("BATTERY") == std::string::npos, "a good battery says nothing");
+  sim::batteryRaw = 665;                              // 10.17 V
+  std::string low = say("", 30000);
+  expect(low.find("BATTERY LOW 10") != std::string::npos && low.find("BATTERY") == low.rfind("BATTERY"), "low is said once", low);
+  sim::batteryRaw = 640;
+  expect(say("", 60000).find("BATTERY EMPTY 9") != std::string::npos, "empty as well");
+  sim::batteryRaw = 0;
+  expect(sim::dogMs >= 0 && (long)sim::nowMs - sim::dogMs <= 1, "the watchdog is fed");
+  sim::shieldOn = sim::muxConnected = false;
+  sim::knobRaw = 512;
+  memset(sim::eeprom, 0xFF, sizeof sim::eeprom);
+  powerOn();
+}
+
 static void tests() {
   memset(sim::eeprom, 0xFF, sizeof sim::eeprom);   // a new Uno: EEPROM all FF
 
   // ---- mission 2 still works: arm and knob
   powerOn();
-  expect(sim::fromSketch == "READY MAROBO-UNO 0.2.0\r\n", "READY after reset", sim::fromSketch);
-  expectSaid("PING", "PONG MAROBO-UNO 0.2.0");
+  expect(sim::fromSketch == "READY MAROBO-UNO 0.3.0\r\n", "READY after reset", sim::fromSketch);
+  expectSaid("PING", "PONG MAROBO-UNO 0.3.0");
   expectSaid("up", "OK ARM 115");
   expect(say("", 400) == "DONE 115", "arm arrives at 115");
   expect(sim::armDegrees == 115, "arm servo at 115");
@@ -127,7 +348,7 @@ static void tests() {
   // ---- head: asleep after reset, limits from an empty EEPROM
   expectSaid("HSTATUS", "HSTATUS PCA ASLEEP 90 90 90 90 90");
   expectSaid("LIMITS", "LIMIT HEAD 70 90 110 | LIMIT NECKT 70 90 110 | LIMIT NECKB 70 90 110 | "
-                       "LIMIT EYER 70 90 110 | LIMIT EYEL 70 90 110 | OK LIMITS", 60);
+                       "LIMIT EYER 70 90 110 | LIMIT EYEL 70 90 110 | LIMIT ARML 70 90 110 | LIMIT ARMR 70 90 110 | OK LIMITS", 60);
   expect(sim::pcaPrescale == 121, "driver set to 50 Hz");
   for (int c = 0; c < 5; c++) expect(sim::pcaCounts[c] == -1, "no signal while asleep");
 
@@ -210,7 +431,7 @@ static void tests() {
 
   powerOn();                                           // reset: limits come back from the EEPROM
   expectSaid("LIMITS", "LIMIT HEAD 10 90 170 | LIMIT NECKT 70 90 110 | LIMIT NECKB 100 130 160 | "
-                       "LIMIT EYER 70 90 110 | LIMIT EYEL 70 90 110 | OK LIMITS", 60);
+                       "LIMIT EYER 70 90 110 | LIMIT EYEL 70 90 110 | LIMIT ARML 70 90 110 | LIMIT ARMR 70 90 110 | OK LIMITS", 60);
   expectSaid("HSTATUS", "HSTATUS PCA ASLEEP 90 90 130 90 90");
   // a move from asleep jumps there and says DONE after the settle time
   expectSaid("HEAD 40", "OK HEAD 40");
@@ -219,7 +440,7 @@ static void tests() {
   sim::eeprom[5] ^= 0x01;                              // one flipped bit: checksum fails, defaults again
   powerOn();
   expectSaid("LIMITS", "LIMIT HEAD 70 90 110 | LIMIT NECKT 70 90 110 | LIMIT NECKB 70 90 110 | "
-                       "LIMIT EYER 70 90 110 | LIMIT EYEL 70 90 110 | OK LIMITS", 60);
+                       "LIMIT EYER 70 90 110 | LIMIT EYEL 70 90 110 | LIMIT ARML 70 90 110 | LIMIT ARMR 70 90 110 | OK LIMITS", 60);
 
   // ---- no servo driver: the arm works as in mission 2, head commands say why not
   sim::pcaConnected = false;
@@ -234,6 +455,8 @@ static void tests() {
   sim::pcaConnected = false;                           // pulled off while moving
   expectSaid("HEAD 100", "OK HEAD 100", 300);
   expectSaid("HEAD 95", "ERR no servo driver (PCA9685) found");
+
+  drivingTests();
 
   // ---- a long line, and noise
   expectSaid("POSE 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90", "ERR line too long");
@@ -252,6 +475,15 @@ int main(int argc, char** argv) {
   for (int i = 1; i + 1 < argc; i += 2) {
     if (std::string(argv[i]) == "--knob") sim::knobRaw = atoi(argv[i + 1]);
     if (std::string(argv[i]) == "--driver") sim::pcaConnected = atoi(argv[i + 1]) != 0;
+    if (std::string(argv[i]) == "--robot" && atoi(argv[i + 1])) {   // shield, sensors and a full battery
+      sim::shieldOn = sim::muxConnected = true;
+      sim::batteryRaw = 760;
+      const uint8_t set[9] = {'M', 'D', ROBOT, CAP_DEFAULT, WALL_DEFAULT & 0xFF, WALL_DEFAULT >> 8, 60, 0, 0};
+      uint8_t sum = 0;
+      for (int k = 0; k < 8; k++) sim::eeprom[32 + k] = set[k], sum += set[k];
+      sim::eeprom[40] = ~sum;
+    }
+    if (std::string(argv[i]) == "--wall") sim::eye[0].mm = atoi(argv[i + 1]);
   }
   fcntl(STDIN_FILENO, F_SETFL, fcntl(STDIN_FILENO, F_GETFL) | O_NONBLOCK);
   auto start = std::chrono::steady_clock::now();
