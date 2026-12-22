@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Drive | MaRobo</title>
+<meta name="description" content="MaRobo's drive page: a pad to drive him, and the settings for his motors and distance sensors. Works when the page is opened from the Raspberry Pi in the robot.">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/geist-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/drive/drive.css">
+</head>
+<body data-why="FREE">
+
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+  <symbol id="d-up" viewBox="0 0 64 64"><path class="l" d="M12 42l20-22 20 22"/></symbol>
+  <symbol id="d-stop" viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="5"/></symbol>
+  <symbol id="d-come" viewBox="0 0 64 64"><circle cx="46" cy="14" r="7"/><path class="l" d="M46 24v18M46 42l-7 16M46 42l7 16M35 32l11-3 10 5M6 46h16M15 38l8 8-8 8"/></symbol>
+  <symbol id="i-blocks" viewBox="0 0 64 64"><rect class="l" x="8" y="8" width="30" height="20" rx="4"/><rect class="l" x="8" y="36" width="48" height="20" rx="4"/></symbol>
+  <symbol id="i-head" viewBox="0 0 64 64"><circle class="l" cx="32" cy="32" r="24"/><circle cx="23" cy="27" r="4"/><circle cx="41" cy="27" r="4"/><path class="l" d="M21 39c6 6 16 6 22 0"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 64 64"><rect class="l" x="24" y="6" width="16" height="30" rx="8"/><path class="l" d="M14 28a18 18 0 0 0 36 0M32 46v12M22 58h20"/></symbol>
+  <symbol id="i-toys" viewBox="0 0 64 64"><circle class="l" cx="18" cy="16" r="8"/><circle class="l" cx="46" cy="16" r="8"/><circle class="l" cx="32" cy="34" r="20"/><circle cx="25" cy="31" r="3"/><circle cx="39" cy="31" r="3"/><path class="l" d="M27 42c3 3 7 3 10 0"/></symbol>
+</defs></svg>
+
+<header class="bar">
+  <a class="home" href="index.html" title="MaRobo website"><span class="plate">MaRobo</span></a>
+  <div class="links">
+    <a class="link icon" href="blocks.html" title="Block editor" aria-label="Block editor"><svg><use href="#i-blocks"/></svg></a>
+    <a class="link icon" href="head.html" title="Head: move it, make faces" aria-label="Head: move it, make faces"><svg><use href="#i-head"/></svg></a>
+    <a class="link icon" href="voice.html" title="Voice: her sounds, talking" aria-label="Voice: her sounds, talking"><svg><use href="#i-voice"/></svg></a>
+    <a class="link icon" href="toys.html" title="Toys: teach him" aria-label="Toys: teach him"><svg><use href="#i-toys"/></svg></a>
+    <span id="link" class="link" data-state="none"><span class="dot" aria-hidden="true"></span><span id="link-text">On screen only</span></span>
+  </div>
+</header>
+
+<main class="stage">
+  <div id="pad" role="application" aria-label="Drive: drag the knob, let go to stop">
+    <svg class="way up"><use href="#d-up"/></svg><svg class="way down"><use href="#d-up"/></svg>
+    <svg class="way left"><use href="#d-up"/></svg><svg class="way right"><use href="#d-up"/></svg>
+    <span id="knob"></span>
+  </div>
+  <div class="side">
+    <svg class="robot" viewBox="0 0 240 200" role="img" aria-label="MaRobo from above">
+      <path class="wall" d="M40 16h160v20H40zM80 16v10M120 26v10M160 16v10" fill="#D0342C" stroke="#0E1714" stroke-width="3"/>
+      <path class="edge" d="M20 52l18 12 18-12 18 12 18-12 18 12 18-12 18 12 18-12 18 12 18-12" fill="none" stroke="#D0342C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect class="track" x="52" y="80" width="28" height="108" rx="12"/><rect class="track" x="160" y="80" width="28" height="108" rx="12"/>
+      <rect class="body" x="80" y="92" width="80" height="84" rx="8"/>
+      <circle cx="104" cy="104" r="14" fill="#0E1714"/><circle cx="136" cy="104" r="14" fill="#0E1714"/>
+    </svg>
+    <div class="acts">
+      <button id="stop" class="act" type="button" aria-label="Stop"><svg><use href="#d-stop"/></svg></button>
+      <button id="come" class="act" type="button" aria-label="Come to me"><svg><use href="#d-come"/></svg></button>
+    </div>
+    <div id="battery" role="img" aria-label="Battery"><i></i><i></i><i></i><i></i></div>
+  </div>
+</main>
+
+<details class="adult" id="adult">
+  <summary>For adults: motors, sensors, speed</summary>
+  <div class="adult-body">
+    <p class="now" id="now">No values yet.</p>
+    <p class="row"><label>The Uno sits in <select id="body"><option value="DESK">the desk rig: arm and knob, no motors</option><option value="BENCH">the bench: motors, tracks in the air, no sensors</option><option value="ROBOT">the robot: motors and both sensors</option></select></label></p>
+    <p>Plug the motor shield on or off only without power. <strong>Bench</strong> drives without looking: never on the floor. It is forgotten at the next start.</p>
+    <p class="row"><label>Top speed <input id="cap" type="range" min="60" max="255" step="5"> <output id="cap-now"></output></label>
+      <label>Stop at a wall <input id="wall" type="number" min="100" max="1000" step="10"> mm</label></p>
+    <p class="row"><button id="floor" type="button">Measure the floor</button> <span>He stands on a flat floor. Do this once, and again when the sensor was moved.</span></p>
+    <p class="row"><label>A quarter turn takes <input id="quarter" type="number" min="0.2" max="5" step="0.05"> s</label> <button id="try" type="button">Try a quarter turn</button></p>
+    <p>Order of work and what to test: <code>firmware/README.md</code>, "Driving".</p>
+  </div>
+</details>
+
+<footer class="status" role="status" aria-live="polite"><span id="status-text">Drag the knob to drive. Let go to stop.</span></footer>
+
+<script src="assets/drive/drive.js"></script>
+</body>
+</html>
